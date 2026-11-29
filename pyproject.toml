@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hexagent"
+version = "1.0.0a9.dev23"
+description = "HEX：把模糊的出图想法变成用户确认的提示词，并从反馈里学口味（源码公开，不可商用）"
+requires-python = ">=3.10"
+readme = "README.md"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7", "Pillow>=10"]
+
+[project.scripts]
+hexagent = "hexagent.cli:main"
+hexagent-mcp = "hexagent.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["hexagent*"]
+
+[tool.setuptools.package-data]
+hexagent = ["SKILL.md", "GUIDE.md", "knowledge/*.md", "knowledge/*.json", "knowledge/models/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

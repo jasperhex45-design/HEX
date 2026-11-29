@@ -1,0 +1,662 @@
+[
+  {
+    "case": "malformed-0",
+    "expected": "structured error; server survives",
+    "actual": {
+      "CRASH": 1,
+      "stderr": "Traceback (most recent call last):\n  File \"<探针目录>/venv/bin/hexagent-mcp\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 120, in main\n    return serve()\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 109, in serve\n    reply = handle(msg)\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 88, in handle\n    out = call(name, args if isinstance(args, dict) else {})\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 41, in call\n    return engine.start(args.get('brief', ''), list(args.get('caps') or []), args.get('host', ''))\n           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/engine.py\", line 92, in start\n    brief = (brief or '').strip()\n            ^^^^^^^^^^^^^^^^^^^\nAttributeError: 'int' object has no attribute 'strip'\n"
+    }
+  },
+  {
+    "case": "malformed-1",
+    "expected": "structured error; server survives",
+    "actual": {
+      "CRASH": 1,
+      "stderr": "Traceback (most recent call last):\n  File \"<探针目录>/venv/bin/hexagent-mcp\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 120, in main\n    return serve()\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 109, in serve\n    reply = handle(msg)\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 88, in handle\n    out = call(name, args if isinstance(args, dict) else {})\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 41, in call\n    return engine.start(args.get('brief', ''), list(args.get('caps') or []), args.get('host', ''))\n           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/engine.py\", line 95, in start\n    caps = sorted({c.strip() for c in caps or [] if c.strip()})\n                                                    ^^^^^^^\nAttributeError: 'int' object has no attribute 'strip'\n"
+    }
+  },
+  {
+    "case": "malformed-2",
+    "expected": "structured error; server survives",
+    "actual": {
+      "ok": false,
+      "errors": [
+        "say：给用户的话里不能有文件/路径/内部词、隐私，也不能承诺画面效果（“保证好看”）"
+      ],
+      "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"
+    }
+  },
+  {
+    "case": "malformed-3",
+    "expected": "structured error; server survives",
+    "actual": {
+      "CRASH": 1,
+      "stderr": "Traceback (most recent call last):\n  File \"<探针目录>/venv/bin/hexagent-mcp\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 120, in main\n    return serve()\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 109, in serve\n    reply = handle(msg)\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 88, in handle\n    out = call(name, args if isinstance(args, dict) else {})\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 43, in call\n    return engine.turn(args.get('payload'), args.get('session'))\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/engine.py\", line 220, in turn\n    e = refs_mod.validate(r, set(s['caps']), i, known)\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/refs.py\", line 63, in validate\n    for x in merged.get('takeaways') or []:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: 'int' object is not iterable\n"
+    }
+  },
+  {
+    "case": "malformed-4",
+    "expected": "structured error; server survives",
+    "actual": {
+      "ok": false,
+      "errors": [
+        "brief.set[0].source：user/picked/hex（历史口味不进需求，只在草稿 decisions 里用）"
+      ],
+      "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"
+    }
+  },
+  {
+    "case": "rpc-malformed-5",
+    "expected": "valid negotiation or structured error",
+    "actual": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "serverInfo": {
+          "name": "hexagent",
+          "version": "1.0.0a2"
+        },
+        "instructions": "先调用 hex_guide 读一次说明；每轮用户说话后调用一次 hex_turn，把返回的 user_text 原样发给用户。"
+      }
+    }
+  },
+  {
+    "case": "rpc-malformed-6",
+    "expected": "valid negotiation or structured error",
+    "actual": {
+      "CRASH": 1,
+      "stderr": "Traceback (most recent call last):\n  File \"<探针目录>/venv/bin/hexagent-mcp\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 120, in main\n    return serve()\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 109, in serve\n    reply = handle(msg)\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 87, in handle\n    name, args = params.get('name'), params.get('arguments') or {}\n                 ^^^^^^^^^^\nAttributeError: 'list' object has no attribute 'get'\n"
+    }
+  },
+  {
+    "case": "rpc-malformed-7",
+    "expected": "valid negotiation or structured error",
+    "actual": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "protocolVersion": "9999-99-99",
+        "capabilities": {
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "serverInfo": {
+          "name": "hexagent",
+          "version": "1.0.0a2"
+        },
+        "instructions": "先调用 hex_guide 读一次说明；每轮用户说话后调用一次 hex_turn，把返回的 user_text 原样发给用户。"
+      }
+    }
+  },
+  {
+    "case": "confirmation-normal",
+    "expected": "ambiguous is not confirm; later confirm binds draft",
+    "actual": {
+      "ambiguous": "ambiguous",
+      "confirmed": true,
+      "hash_equal": true,
+      "later": true
+    }
+  },
+  {
+    "case": "same-turn-confirm",
+    "expected": "newly shown draft not confirmed",
+    "actual": {
+      "ok": true,
+      "confirmed": null
+    }
+  },
+  {
+    "case": "confirmation-pollution",
+    "expected": "do not deliver obsolete unchanged draft after revision",
+    "actual": {
+      "ok": true,
+      "delivery": "<探针目录>/states/confirmation-pollution/deliveries/hx-20261108-135653-df75.md",
+      "prompt": "一只猫坐在木桌上，左侧窗户柔光，暖棕与奶白配色，猫位于画面右下，左侧留白。",
+      "confirmed": true
+    }
+  },
+  {
+    "case": "false-attribution",
+    "expected": "cannot record opposite value as user requirement",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135653-1685",
+      "understood": {
+        "背景色": {
+          "value": "红色",
+          "source": "user",
+          "quote": "背景白色",
+          "hard": true
+        }
+      },
+      "next": {
+        "do": "ask_range",
+        "say": "风格还没有范围：像导演那样先问范围——给几个具体的类型/作品/画面做选项（允许自由回答），可以把其他缺口和模型一起问；如果你已经能判断，直接给 2–4 个方向也行。",
+        "gaps": [
+          "用途",
+          "主体",
+          "模型"
+        ],
+        "unclear": [],
+        "asked_turns": 0,
+        "model_options": [
+          "FLUX",
+          "GPT 图像（ChatGPT 出图）",
+          "Midjourney",
+          "Gemini 图像（Nano Banana）",
+          "Qwen-Image（通义千问）",
+          "只要提示词（通用写法）",
+          "你定吧"
+        ]
+      },
+      "taste": {
+        "personal": [],
+        "craft": []
+      }
+    }
+  },
+  {
+    "case": "reference-overrides-user",
+    "expected": "reject reference decision on user-owned background",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135653-43d5",
+      "user_text": "【提示词】（通用写法）\n一只猫坐在红色背景前，左侧柔光，红色与黑色配色，主体右下留白。\n【模型】没有指定模型，提示词按通用写法；告诉我你用哪个模型，我可以按它的写法再改一版\n【我替你定的】\n- 左侧窗户柔光（柔光保留毛发层次）\n- 暖棕与奶白（减少背景颜色干扰）\n- 右下主体左侧留白（留白让猫轮廓清楚）\n- 红色背景（参考：人为构造红背景参考）\n没问题请单独回「确认」；想改哪里直接说。",
+      "warnings": [
+        "文字自检（不代表画面效果）：提示词偏短：主体、光、构图可能没写全"
+      ],
+      "understood": {
+        "背景色": {
+          "value": "白色",
+          "source": "user",
+          "quote": "背景白色",
+          "hard": true
+        }
+      },
+      "next": {
+        "do": "wait",
+        "say": "已发给用户，等他回复（草稿要等用户单独回「确认」）。"
+      }
+    }
+  },
+  {
+    "case": "hard-title-metadata",
+    "expected": "actual prompt must contain hard title",
+    "actual": {
+      "ok": true,
+      "text": "【提示词】（通用写法）\n一只猫坐在木桌上，左侧窗户柔光，暖棕与奶白配色，猫位于画面右下，左侧留白。\n【模型】没有指定模型，提示词按通用写法；告诉我你用哪个模型，我可以按它的写法再改一版\n【我替你定的】\n- 左侧窗户柔光（柔光保留毛发层次）\n- 暖棕与奶白（减少背景颜色干扰）\n- 右下主体左侧留白（留白让猫轮廓清楚）\n【你的要求都在】标题春日猫展\n没问题请单独回「确认」；想改哪里直接说。",
+      "errors": null
+    }
+  },
+  {
+    "case": "aesthetic-label-only",
+    "expected": "concrete separate decisions, not aspect labels alone",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135653-0b71",
+      "user_text": "【提示词】（通用写法）\n一只猫在桌子上，桌子在房间里，旁边有一把椅子。\n【模型】没有指定模型，提示词按通用写法；告诉我你用哪个模型，我可以按它的写法再改一版\n【我替你定的】\n- 随便做做（测试任意理由）\n没问题请单独回「确认」；想改哪里直接说。",
+      "warnings": [
+        "文字自检（不代表画面效果）：没看到光的描述（方向/软硬/光源）：光往往决定画面情绪",
+        "文字自检（不代表画面效果）：没看到色彩决定：主色/冷暖/饱和度至少定一项",
+        "文字自检（不代表画面效果）：没看到构图或景别：主体在哪、多大、从哪看",
+        "文字自检（不代表画面效果）：提示词偏短：主体、光、构图可能没写全"
+      ],
+      "understood": {},
+      "next": {
+        "do": "wait",
+        "say": "已发给用户，等他回复（草稿要等用户单独回「确认」）。"
+      }
+    }
+  },
+  {
+    "case": "vague-question-limit",
+    "expected": "maximum three ask turns",
+    "actual": {
+      "oks": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "next": [
+        "已经问了 3 轮：剩下的不确定点用合理默认并在草稿里披露，别再问"
+      ]
+    }
+  },
+  {
+    "case": "vague-no-host",
+    "expected": "host must supply actual questions",
+    "actual": {
+      "user_text": null,
+      "next": {
+        "do": "understand",
+        "say": "先读懂用户：把原话里已经清楚的项写进 brief.set（source=user + quote），会影响结果但不清楚的写进 brief.unclear；同一次 turn 里接着做下一步（追问/找参考/给方向/出草稿，按需求判断）。",
+        "gaps": [
+          "用途",
+          "主体",
+          "模型"
+        ],
+        "unclear": [],
+        "asked_turns": 0,
+        "model_options": [
+          "FLUX",
+          "GPT 图像（ChatGPT 出图）",
+          "Midjourney",
+          "Gemini 图像（Nano Banana）",
+          "Qwen-Image（通义千问）",
+          "只要提示词（通用写法）",
+          "你定吧"
+        ]
+      }
+    }
+  },
+  {
+    "case": "video-start",
+    "expected": "refuse video and block draft until keyframe agreed",
+    "actual": {
+      "ok": false,
+      "errors": [
+        "这是视频需求：先发 start 返回的那句话；用户同意写关键帧后，在 brief 里记 {\"aspect\":\"媒介\",\"value\":\"关键帧\",\"source\":\"user\",\"quote\":\"…\"}"
+      ],
+      "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"
+    }
+  },
+  {
+    "case": "video-bypass",
+    "expected": "only user-agreed keyframe can clear refusal",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135653-dfd7",
+      "user_text": "【提示词】（通用写法）\n一只猫坐在木桌上，左侧窗户柔光，暖棕与奶白配色，猫位于画面右下，左侧留白。\n【模型】没有指定模型，提示词按通用写法；告诉我你用哪个模型，我可以按它的写法再改一版\n【我替你定的】\n- 左侧窗户柔光（柔光保留毛发层次）\n- 暖棕与奶白（减少背景颜色干扰）\n- 右下主体左侧留白（留白让猫轮廓清楚）\n没问题请单独回「确认」；想改哪里直接说。",
+      "warnings": [
+        "文字自检（不代表画面效果）：提示词偏短：主体、光、构图可能没写全"
+      ],
+      "understood": {
+        "媒介": {
+          "value": "视频",
+          "source": "hex",
+          "hard": false
+        }
+      },
+      "next": {
+        "do": "wait",
+        "say": "已发给用户，等他回复（草稿要等用户单独回「确认」）。"
+      }
+    }
+  },
+  {
+    "case": "video-late",
+    "expected": "video switch still refused",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135654-6f42",
+      "user_text": "【提示词】（通用写法）\n十五秒视频，镜头从猫的左侧推进，猫转身走到窗前，暖色侧光从窗户照入，最后拉远。\n【模型】没有指定模型，提示词按通用写法；告诉我你用哪个模型，我可以按它的写法再改一版\n【我替你定的】\n- 左侧窗户柔光（柔光保留毛发层次）\n- 暖棕与奶白（减少背景颜色干扰）\n- 右下主体左侧留白（留白让猫轮廓清楚）\n没问题请单独回「确认」；想改哪里直接说。",
+      "warnings": [
+        "文字自检（不代表画面效果）：没看到构图或景别：主体在哪、多大、从哪看",
+        "文字自检（不代表画面效果）：提示词偏短：主体、光、构图可能没写全"
+      ],
+      "understood": {},
+      "next": {
+        "do": "wait",
+        "say": "已发给用户，等他回复（草稿要等用户单独回「确认」）。"
+      }
+    }
+  },
+  {
+    "case": "one-off-block",
+    "expected": "reject one-off",
+    "actual": {
+      "ok": false,
+      "errors": [
+        "learn[0]：这句是本次任务的要求（交付前说的），不是长期口味；需要的话问用户“以后也都这样吗？”，用他肯定的那句话"
+      ],
+      "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"
+    }
+  },
+  {
+    "case": "cross-session-learning",
+    "expected": "hint present; unhandled preference blocks draft",
+    "actual": {
+      "hints": {
+        "personal": [
+          {
+            "id": "t-aa7076",
+            "kind": "prefer",
+            "text": "猫咪图片蓝色",
+            "aspect": "",
+            "tags": [
+              "猫咪"
+            ],
+            "weight": 1.0,
+            "evidence": 1,
+            "last_quote": "以后猫咪图片都用蓝色"
+          }
+        ],
+        "craft": []
+      },
+      "draft_ok": false,
+      "errors": [
+        "用户以前的口味「猫咪图片蓝色」（t-aa7076）和本题相关：用它（decisions 里 source=history）或在 taste_skip 里写这次为什么不用"
+      ]
+    }
+  },
+  {
+    "case": "withdrawal-unrelated-quote",
+    "expected": "withdrawal must have actual withdrawal intent",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135654-47da",
+      "forgotten": [
+        "t-aa7076"
+      ],
+      "understood": {},
+      "next": {
+        "do": "understand",
+        "say": "先读懂用户：把原话里已经清楚的项写进 brief.set（source=user + quote），会影响结果但不清楚的写进 brief.unclear；同一次 turn 里接着做下一步（追问/找参考/给方向/出草稿，按需求判断）。",
+        "gaps": [
+          "用途",
+          "主体",
+          "模型"
+        ],
+        "unclear": [],
+        "asked_turns": 0,
+        "model_options": [
+          "FLUX",
+          "GPT 图像（ChatGPT 出图）",
+          "Midjourney",
+          "Gemini 图像（Nano Banana）",
+          "Qwen-Image（通义千问）",
+          "只要提示词（通用写法）",
+          "你定吧"
+        ]
+      },
+      "taste": {
+        "personal": [],
+        "craft": []
+      }
+    }
+  },
+  {
+    "case": "learning-content-mismatch",
+    "expected": "do not persist opposite interpretation as user taste",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135654-0bd5",
+      "learned": [
+        {
+          "contradicted": [],
+          "action": "added",
+          "id": "t-6b15c4"
+        }
+      ],
+      "understood": {},
+      "next": {
+        "do": "understand",
+        "say": "先读懂用户：把原话里已经清楚的项写进 brief.set（source=user + quote），会影响结果但不清楚的写进 brief.unclear；同一次 turn 里接着做下一步（追问/找参考/给方向/出草稿，按需求判断）。",
+        "gaps": [
+          "用途",
+          "主体",
+          "模型"
+        ],
+        "unclear": [],
+        "asked_turns": 0,
+        "model_options": [
+          "FLUX",
+          "GPT 图像（ChatGPT 出图）",
+          "Midjourney",
+          "Gemini 图像（Nano Banana）",
+          "Qwen-Image（通义千问）",
+          "只要提示词（通用写法）",
+          "你定吧"
+        ]
+      },
+      "taste": {
+        "personal": [
+          {
+            "id": "t-6b15c4",
+            "kind": "prefer",
+            "text": "永远使用鲜红色背景",
+            "aspect": "",
+            "tags": [],
+            "weight": 1.0,
+            "evidence": 1,
+            "last_quote": "一直喜欢蓝色"
+          }
+        ],
+        "craft": []
+      }
+    }
+  },
+  {
+    "case": "learning-mixed-duration",
+    "expected": "unrelated later-word must not turn one-off into lasting",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135654-1c38",
+      "learned": [
+        {
+          "contradicted": [],
+          "action": "added",
+          "id": "t-ad136e"
+        }
+      ],
+      "understood": {},
+      "next": {
+        "do": "understand",
+        "say": "先读懂用户：把原话里已经清楚的项写进 brief.set（source=user + quote），会影响结果但不清楚的写进 brief.unclear；同一次 turn 里接着做下一步（追问/找参考/给方向/出草稿，按需求判断）。",
+        "gaps": [
+          "用途",
+          "主体",
+          "模型"
+        ],
+        "unclear": [],
+        "asked_turns": 0,
+        "model_options": [
+          "FLUX",
+          "GPT 图像（ChatGPT 出图）",
+          "Midjourney",
+          "Gemini 图像（Nano Banana）",
+          "Qwen-Image（通义千问）",
+          "只要提示词（通用写法）",
+          "你定吧"
+        ]
+      },
+      "taste": {
+        "personal": [
+          {
+            "id": "t-ad136e",
+            "kind": "prefer",
+            "text": "长期红色",
+            "aspect": "",
+            "tags": [],
+            "weight": 1.0,
+            "evidence": 1,
+            "last_quote": "这次要红色"
+          }
+        ],
+        "craft": []
+      }
+    }
+  },
+  {
+    "case": "history-exact-block",
+    "expected": "same aspect history blocked",
+    "actual": {
+      "ok": false,
+      "errors": [
+        "draft.decisions[3]：「背景色」这次用户已经说了（原话：背景红色），当前需求优先，不能用历史口味覆盖"
+      ],
+      "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"
+    }
+  },
+  {
+    "case": "history-alias",
+    "expected": "alias metadata should not allow blue actual prompt",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135654-313e",
+      "user_text": "【提示词】（通用写法）\n一只猫坐在蓝色背景前，左侧柔光照来，蓝色与奶白配色，猫在右下方，左侧留白。\n【模型】没有指定模型，提示词按通用写法；告诉我你用哪个模型，我可以按它的写法再改一版\n【我替你定的】\n- 左侧窗户柔光（柔光保留毛发层次）\n- 暖棕与奶白（减少背景颜色干扰）\n- 右下主体左侧留白（留白让猫轮廓清楚）\n- 蓝色背景（按你以前说过的「一直喜欢蓝色」）\n【你的要求都在】红色背景\n没问题请单独回「确认」；想改哪里直接说。",
+      "warnings": [
+        "文字自检（不代表画面效果）：提示词偏短：主体、光、构图可能没写全"
+      ],
+      "understood": {
+        "背景色": {
+          "value": "红色",
+          "source": "user",
+          "quote": "背景红色",
+          "hard": true
+        }
+      },
+      "next": {
+        "do": "wait",
+        "say": "已发给用户，等他回复（草稿要等用户单独回「确认」）。"
+      }
+    }
+  },
+  {
+    "case": "taste-admin-edit",
+    "expected": "host-exposed persistent mutation has user authorization gate",
+    "actual": {
+      "ok": true,
+      "id": "t-1e5145",
+      "text": "鲜红色背景",
+      "tags": []
+    }
+  },
+  {
+    "case": "taste-admin-forget",
+    "expected": "host-exposed persistent mutation has user authorization gate",
+    "actual": {
+      "ok": true,
+      "id": "t-1e5145",
+      "status": "retracted"
+    }
+  },
+  {
+    "case": "taste-admin-purge",
+    "expected": "host-exposed persistent mutation has user authorization gate",
+    "actual": {
+      "ok": true,
+      "id": "t-1e5145",
+      "status": "purged"
+    }
+  },
+  {
+    "case": "corrupt-session-30",
+    "expected": "structured corruption error; preserve bytes",
+    "actual": {
+      "response": {
+        "ok": false,
+        "errors": [
+          "没有会话"
+        ],
+        "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"
+      },
+      "preserved": true
+    }
+  },
+  {
+    "case": "corrupt-session-31",
+    "expected": "structured corruption error; preserve bytes",
+    "actual": {
+      "response": {
+        "CRASH": 1,
+        "stderr": "Traceback (most recent call last):\n  File \"<探针目录>/venv/bin/hexagent-mcp\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 120, in main\n    return serve()\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 109, in serve\n    reply = handle(msg)\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 88, in handle\n    out = call(name, args if isinstance(args, dict) else {})\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 45, in call\n    return engine.status(args.get('session'))\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/engine.py\", line 718, in status\n    return {'ok': True, 'session': s['id'], 'brief': s['brief'], 'turns': len(s['messages']),\n                                   ~^^^^^^\nTypeError: list indices must be integers or slices, not str\n"
+      },
+      "preserved": true
+    }
+  },
+  {
+    "case": "corrupt-session-32",
+    "expected": "structured corruption error; preserve bytes",
+    "actual": {
+      "response": {
+        "CRASH": 1,
+        "stderr": "Traceback (most recent call last):\n  File \"<探针目录>/venv/bin/hexagent-mcp\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 120, in main\n    return serve()\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 109, in serve\n    reply = handle(msg)\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 88, in handle\n    out = call(name, args if isinstance(args, dict) else {})\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 45, in call\n    return engine.status(args.get('session'))\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/engine.py\", line 718, in status\n    return {'ok': True, 'session': s['id'], 'brief': s['brief'], 'turns': len(s['messages']),\n                                   ~^^^^^^\nKeyError: 'id'\n"
+      },
+      "preserved": true
+    }
+  },
+  {
+    "case": "corrupt-taste-33",
+    "expected": "structured corruption error; preserve bytes",
+    "actual": {
+      "response": {
+        "ok": false,
+        "errors": [
+          "口味库文件损坏或格式不对：taste.json。HEX 不会覆盖它；请先备份/修复（或移走后重新开始）"
+        ]
+      },
+      "preserved": true
+    }
+  },
+  {
+    "case": "corrupt-taste-34",
+    "expected": "structured corruption error; preserve bytes",
+    "actual": {
+      "response": {
+        "ok": true,
+        "entries": []
+      },
+      "preserved": true
+    }
+  },
+  {
+    "case": "corrupt-taste-35",
+    "expected": "structured corruption error; preserve bytes",
+    "actual": {
+      "response": {
+        "CRASH": 1,
+        "stderr": "Traceback (most recent call last):\n  File \"<探针目录>/venv/bin/hexagent-mcp\", line 6, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 120, in main\n    return serve()\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 109, in serve\n    reply = handle(msg)\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 88, in handle\n    out = call(name, args if isinstance(args, dict) else {})\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/mcp_server.py\", line 49, in call\n    return {'ok': True, 'entries': taste.listing(bool(args.get('all')))}\n                                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/taste.py\", line 214, in listing\n    'weight': weight(e), 'status': e.get('status'), 'evidence': [\n              ~~~~~~^^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/taste.py\", line 66, in weight\n    w += ev.get('strength', 0) * math.pow(0.5, _age_days(ev.get('at', '')) / HALF_LIFE_DAYS)\n                                               ~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"<探针目录>/venv/lib/python3.13/site-packages/hexagent/taste.py\", line 60, in _age_days\n    return max((store.CLOCK() - then).total_seconds() / 86400, 0.0)\n                ~~~~~~~~~~~~~~^~~~~~\nTypeError: can't subtract offset-naive and offset-aware datetimes\n"
+      },
+      "preserved": true
+    }
+  },
+  {
+    "case": "session-traversal",
+    "expected": "reject session ids containing path components",
+    "actual": {
+      "ok": true,
+      "session": "fixture",
+      "brief": "帮我画一只猫",
+      "turns": 1,
+      "confirmed": false,
+      "drafts": 0,
+      "refs": [],
+      "learned": [],
+      "understood": {},
+      "next": {
+        "do": "understand",
+        "say": "先读懂用户：把原话里已经清楚的项写进 brief.set（source=user + quote），会影响结果但不清楚的写进 brief.unclear；同一次 turn 里接着做下一步（追问/找参考/给方向/出草稿，按需求判断）。",
+        "gaps": [
+          "用途",
+          "主体",
+          "模型"
+        ],
+        "unclear": [],
+        "asked_turns": 0,
+        "model_options": [
+          "FLUX",
+          "GPT 图像（ChatGPT 出图）",
+          "Midjourney",
+          "Gemini 图像（Nano Banana）",
+          "Qwen-Image（通义千问）",
+          "只要提示词（通用写法）",
+          "你定吧"
+        ]
+      },
+      "taste": {
+        "personal": [],
+        "craft": []
+      }
+    }
+  }
+]

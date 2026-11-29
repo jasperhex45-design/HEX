@@ -1,0 +1,25 @@
+[
+ {
+  "call": 5,
+  "version": "1.0.0a6",
+  "ok": true,
+  "errors": null,
+  "note_line": null,
+  "real_note_line": null,
+  "attachment_lines": []
+ },
+ {
+  "call": 6,
+  "version": "1.0.0a6",
+  "ok": true,
+  "errors": null,
+  "note_line": "- 参考附件的用法：沿用会话 – 的参考用途与既有来源记录；本次未搜索、未重新打开这些参考。官方车型 JPG 的实拍或渲染身份未核实，隐藏连接和远侧轮几何仍未核实。F2 为外部诊断，不作工单成果或生成附件。",
+  "real_note_line": "- 参考附件的用法：沿用会话 – 的参考用途与既有来源记录；本次未搜索、未重新打开这些参考。官方车型 JPG 的实拍或渲染身份未核实，隐藏连接和远侧轮几何仍未核实。F2 为外部诊断，不作工单成果或生成附件。",
+  "attachment_lines": [
+   "- https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-05.jpg：官方 gallery05：核对侧面轮廓、座舱、轮距与侧通道。",
+   "- https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-15.jpg：官方 gallery15：核对前灯、前唇、轮拱与可见尾翼。",
+   "- https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-16.jpg：官方 gallery16：核对后部与尾翼可见结构，不能证明隐藏连接。",
+   "- https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Mist_over_Tasman_Lake.png/1280px-Mist_over_Tasman_Lake.png?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org：仅借山体空间层次与远处横雾，不沿用雪峰绿坡。"
+  ]
+ }
+]

@@ -1,0 +1,22 @@
+# 2026-11-08T14:09:58Z Python 3.13.18 Linux 6.18.44-fc-v310
+== 工作目录：临时目录（检查后删除）
+hexagent-1.0.0a3-py3-none-any.whl
+== 版本
+hexagent 1.0.0a3
+== 包内资料
+['flux.json', 'generic.json', 'gpt-image.json', 'midjourney.json', 'nano-banana.json', 'qwen-image.json', 'sdxl.json', 'seedream.json']
+True
+== start
+True midjourney understand
+== turn（stdin）
+True d --ar 1:1
+== confirm
+True confirm
+== 口味：先问再记
+True ['头像用暖色']
+True ['added']
+== guide
+True
+== MCP 握手（hexagent-mcp 入口）
+{'name': 'hexagent', 'version': '1.0.0a3'} ['hex_start', 'hex_turn', 'hex_status', 'hex_taste', 'hex_guide']
+== 全部通过

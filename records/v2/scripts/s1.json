@@ -1,0 +1,287 @@
+[
+ {
+  "cmd": "start",
+  "brief": "帮我做一个电影感的图",
+  "caps": "search,open",
+  "host": "Claude Opus 5.5（本会话）"
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "brief": {
+    "set": [],
+    "unclear": [
+     "什么样的电影（决定色调、光和时代感）",
+     "画面里是谁/什么",
+     "用在哪里（决定画幅和留白）"
+    ]
+   },
+   "ask": [
+    {
+     "q": "你说的“电影感”更像哪一类电影？说一部片名也行。",
+     "aspect": "风格",
+     "why": "不同类型的电影，光和色完全不同",
+     "options": [
+      "科幻：像《银翼杀手2049》那种大雾、单色调、巨大建筑",
+      "王家卫式都市夜色：像《花样年华》《重庆森林》的暖红霓虹、窄巷",
+      "公路/西部：荒漠、低角度夕阳逆光、长影子",
+      "日系生活：像是枝裕和，清晨自然光、淡色、安静"
+     ]
+    },
+    {
+     "q": "画面里想放什么？一个人、一个场景，还是一件东西？",
+     "aspect": "主体",
+     "why": "主角决定构图",
+     "options": [
+      "一个人（背影或侧脸）",
+      "只有场景，没有人",
+      "某个物件（车、产品…）"
+     ]
+    },
+    {
+     "q": "做好后用在哪里、用什么出图？",
+     "aspect": "用途",
+     "why": "决定横竖和要不要留字的位置",
+     "options": [
+      "手机壁纸（竖版）",
+      "电脑壁纸（横版）",
+      "社交平台封面",
+      "还没想好"
+     ]
+    }
+   ]
+  },
+  "expect_ok": true
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "科幻那种，银翼杀手2049，一个人的背影就行，做手机壁纸，我用 Midjourney",
+   "topic": [
+    "手机壁纸"
+   ],
+   "brief": {
+    "set": [
+     {
+      "aspect": "风格",
+      "value": "科幻，参考《银翼杀手2049》",
+      "source": "user",
+      "quote": "科幻那种，银翼杀手2049"
+     },
+     {
+      "aspect": "主体",
+      "value": "一个人的背影",
+      "source": "user",
+      "quote": "一个人的背影"
+     },
+     {
+      "aspect": "用途",
+      "value": "手机壁纸",
+      "source": "user",
+      "quote": "做手机壁纸"
+     },
+     {
+      "aspect": "画幅",
+      "value": "9:16",
+      "source": "hex",
+      "why": "手机壁纸是竖屏，9:16 能铺满屏幕"
+     }
+    ],
+    "unclear": [
+     "选 2049 里的哪一种色调（橙雾 / 冷色城市）"
+    ]
+   },
+   "refs": [
+    {
+     "src": "https://colorculture.org/blade-runner-2049-cinematography-analysis/",
+     "title": "Blade Runner 2049 摄影分析（colorculture）",
+     "found_by": "host_search",
+     "query": "Blade Runner 2049 Roger Deakins cinematography Las Vegas orange haze color palette",
+     "seen": "page_text",
+     "why": "用户说「银翼杀手2049」，要拆出可写进提示词的光和色",
+     "takeaways": [
+      "拉斯维加斯段：几乎整屏橙红单色，靠浓雾和剪影保持前后景分离",
+      "高光是慢慢过渡到白，不是硬切",
+      "洛杉矶段：光像来自广告牌或窗户的单一有动机光源，青、蓝绿、去饱和绿混合",
+      "人物常是巨大暖色墙面前的小剪影，放在画面低处、上方大片留空"
+     ],
+     "status": "candidate"
+    },
+    {
+     "src": "https://fujirecipes.pages.dev/looks/blade-runner-2049",
+     "title": "Blade Runner 2049 色彩分区（fujirecipes）",
+     "found_by": "host_search",
+     "query": "Blade Runner 2049 Roger Deakins cinematography Las Vegas orange haze color palette",
+     "seen": "none",
+     "why": "用户说「银翼杀手2049」：确认片中不是单一青橙调，而是分区调色",
+     "takeaways": [
+      "分区调色：冷蓝城市、钠灯橙色荒原、白色雾气的室内",
+      "常见的青橙调预设其实不是 2049 的做法"
+     ],
+     "status": "candidate"
+    }
+   ],
+   "directions": [
+    {
+     "name": "橙雾废城",
+     "picture": "一个人背对镜头站在橙色浓雾里，远处是半埋在沙里的巨大雕像轮廓",
+     "light": "雾中逆光，太阳藏在雾后，高光缓慢过渡到白",
+     "color": "几乎单色的橙红到琥珀，暗部是深褐",
+     "composition": "人物很小，位于画面下五分之一，上方大片雾气留空，适合竖屏壁纸放时间和图标",
+     "fits": "你说「银翼杀手2049」，这是片中最有辨识度的拉斯维加斯段（r1）",
+     "refs": [
+      "r1"
+     ]
+    },
+    {
+     "name": "冷雨城市",
+     "picture": "雨夜高楼之间，一个人背对镜头站在天桥上，前方是一块巨大的发光广告牌",
+     "light": "广告牌是唯一的主光，从人物前方照来，人物成为轮廓剪影；湿地面有反光",
+     "color": "青、蓝绿、去饱和的绿，广告牌一点洋红作为强调",
+     "composition": "人物在画面中下方居中，两侧高楼形成竖向引导线，向上收拢",
+     "fits": "同样是「银翼杀手2049」，取洛杉矶城市段的冷色调（r1、r2）",
+     "refs": [
+      "r1",
+      "r2"
+     ]
+    },
+    {
+     "name": "白雾室内",
+     "picture": "空旷的白色大厅里，一个人背对镜头站在高窗下，水面反光在墙上缓慢晃动",
+     "light": "高窗进来的大面积柔光，墙上有水波纹样的流动光斑",
+     "color": "白、浅灰和一点暖金，低饱和",
+     "composition": "人物偏右下，左侧大面积墙面和光斑，画面安静",
+     "fits": "「银翼杀手2049」里白雾室内那一区（r2），给你一个不那么暗的选项",
+     "refs": [
+      "r2"
+     ]
+    }
+   ]
+  },
+  "expect_ok": true
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "第二个吧，但人别太小，想看得清是个穿长风衣的人",
+   "pick": {
+    "direction": 2,
+    "quote": "第二个",
+    "adjust": "人别太小，看得清是穿长风衣的人"
+   },
+   "brief": {
+    "set": [
+     {
+      "aspect": "人物",
+      "value": "穿长风衣的人，看得清",
+      "source": "user",
+      "quote": "人别太小，想看得清是个穿长风衣的人"
+     }
+    ],
+    "unclear": []
+   },
+   "draft": {
+    "model": "midjourney",
+    "aspect_ratio": "9:16",
+    "prompt_lang": "en",
+    "prompt": "a lone figure in a long dark trench coat seen from behind, standing on a rain-soaked pedestrian bridge between towering high-rise blocks at night, a giant glowing advertisement hologram ahead of him is the only key light, rim-lighting his shoulders and coat edges so his silhouette reads clearly, wet concrete reflecting the sign, color palette of cyan, teal and desaturated green with a single magenta accent from the advertisement, deep blacks that keep shadow detail, light haze between the buildings, the figure occupies the lower third of the frame and is large enough to read the coat, vertical leading lines of the buildings converging upward, calm empty sky band at the top",
+    "decisions": [
+     {
+      "aspect": "风格",
+      "what": "冷雨城市方向",
+      "source": "picked",
+      "quote": "第二个"
+     },
+     {
+      "aspect": "主体",
+      "what": "一个人的背影",
+      "source": "user",
+      "quote": "一个人的背影"
+     },
+     {
+      "aspect": "人物",
+      "what": "穿深色长风衣、占画面下三分之一、轮廓清楚",
+      "source": "user",
+      "quote": "想看得清是个穿长风衣的人"
+     },
+     {
+      "aspect": "光",
+      "what": "前方巨大广告牌是唯一主光，给肩膀和风衣边缘勾出轮廓光",
+      "source": "ref",
+      "ref": "r1"
+     },
+     {
+      "aspect": "色调",
+      "what": "青、蓝绿、去饱和绿，加一点洋红作为强调",
+      "source": "ref",
+      "ref": "r1"
+     },
+     {
+      "aspect": "暗部",
+      "what": "暗部是深黑但保留细节，不死黑",
+      "source": "ref",
+      "ref": "r1"
+     },
+     {
+      "aspect": "构图",
+      "what": "顶部留一条较空的天空，给锁屏时间和图标",
+      "source": "hex",
+      "why": "你要做手机壁纸，顶部常被时间遮住"
+     },
+     {
+      "aspect": "画幅",
+      "what": "9:16 竖版",
+      "source": "hex",
+      "why": "手机屏幕比例"
+     }
+    ]
+   }
+  },
+  "expect_ok": true
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "嗯"
+  },
+  "expect_ok": true
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "确认"
+  },
+  "expect_ok": true
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "壁纸用了几天，整体还是太暗了，我更喜欢亮一点、看得清细节的；颜色倒是挺喜欢",
+   "learn": [
+    {
+     "kind": "prefer",
+     "aspect": "明暗",
+     "text": "画面整体偏亮，暗部细节要看得清",
+     "quote": "我更喜欢亮一点、看得清细节的",
+     "tags": []
+    },
+    {
+     "kind": "prefer",
+     "aspect": "色调",
+     "text": "青、蓝绿为主的冷色调，带一点洋红强调",
+     "quote": "颜色倒是挺喜欢",
+     "tags": [
+      "手机壁纸"
+     ]
+    },
+    {
+     "kind": "craft",
+     "text": "做手机壁纸时，暗调画面在锁屏上显得更暗：暗部要比正常多提亮一档、保留细节",
+     "quote": "壁纸用了几天，整体还是太暗了"
+    }
+   ],
+   "say": "记下了：你更喜欢亮一点、暗部看得清的画面，这组冷色你是喜欢的。下次做类似的我会先往亮里调。要不要我现在按这个出一版提亮的？"
+  },
+  "expect_ok": true
+ }
+]

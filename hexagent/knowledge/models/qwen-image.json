@@ -1,0 +1,88 @@
+{
+ "id": "qwen-image",
+ "label": "Qwen-Image（通义千问）",
+ "aliases": [
+  "qwen2.1",
+  "千问 2.1",
+  "千问2.1",
+  "qwen image 2.1",
+  "qwen-image-2.1",
+  "qwen-image",
+  "qwen image",
+  "qwen",
+  "千问",
+  "通义"
+ ],
+ "language": "zh",
+ "negative": "both",
+ "ratio": "sentence",
+ "text_in_image": "good",
+ "writing": [
+  "中文或英文完整描述；中文字体内容用引号写出。",
+  "画幅写成一句话。"
+ ],
+ "note": "写法要点来自 facts 里列出的来源（status：official=官方文档/模型卡，secondary=第三方转述，unverified=未找到依据）；模型版本变化快，以平台当前说明为准。",
+ "facts": [
+  {
+   "field": "text_in_image",
+   "claim": "官方模型卡：文字渲染能力强，尤其是中文",
+   "status": "official",
+   "source": "https://huggingface.co/Qwen/Qwen-Image",
+   "checked": "2026-11-08"
+  },
+  {
+   "field": "negative",
+   "claim": "diffusers 管线有 negative_prompt 参数（官方示例无特定排除时传空格）",
+   "status": "official",
+   "source": "https://huggingface.co/Qwen/Qwen-Image",
+   "checked": "2026-11-08"
+  },
+  {
+   "field": "ratio",
+   "claim": "官方示例按比例给出宽高（如 16:9 → 1664x928）",
+   "status": "official",
+   "source": "https://huggingface.co/Qwen/Qwen-Image",
+   "checked": "2026-11-08"
+  }
+ ],
+ "verification": "official",
+ "ratio_param": true,
+ "craft": {
+  "structure": [
+   "中文或英文自然语言整句",
+   "多行文字按“位置 + 引号里的内容”逐条写"
+  ],
+  "length": "中到长：复杂版式可以写得很细",
+  "good_at": [
+   "中文长文本、多行文字、图文混排",
+   "按描述做版式"
+  ],
+  "weak_at": [
+   "艺术风格的细腻度一般，要靠具体的媒介和光来拉",
+   "负面要求尽量改写成正面描述"
+  ],
+  "tips": [
+   "不写 masterpiece / 8K / 杰作 这类吹捧词",
+   "元素带方位，不要都挤在中间",
+   "材质和笔触写具体（绢纹、飞白、渴笔、晕染）"
+  ],
+  "skeleton": "<第一句：媒介和风格（如“绢本设色宋代工笔”“生宣水墨写意”）>。<按方位列 8–14 个元素，铺到四角四边：左上…、右下…、中间留白多大>。<主体的姿态和神情>。<光单独一句：光源、方向、软硬、阴影；水墨写“纸白和焦墨”>。<颜色都带修饰词，只点一个强调色和它的位置>。<最后一句总括构图>。",
+  "design_to_prompt_template": {
+   "principle": "Design-aware 段落结构（对齐 Qwen2.1 V10 规范）：先完成视觉设计、占比与构图决策，再一次性翻译成纯自然段落正文，绝不输出字段名、JSON 或检查清单。",
+   "t2i_paragraphs": [
+    "① 媒介风格与主体核心特征（面容/材质/服饰结构）",
+    "② 人物姿态动作、肢体与手部结构清晰度、面部视线与神情焦点",
+    "③ 按四角四边方位铺排构图、前后叠层遮挡、负空间留白与文字排版层级（原字放引号内、写清空间咬合）",
+    "④ 环境背景纵深、真实光源方向/阴影过渡与主色/唯一强调色收束"
+   ],
+   "edit_paragraphs": [
+    "① 首句用 <image1>/<image2> 明确每张输入图职责边界（谁锁构图光影、谁锁身份五官、谁只供材质风格）",
+    "② 中段写清要改变的新姿态/新服装/新空间与手部/面部无遮挡细节",
+    "③ 末句收束自然光影匹配、肤色冷暖与真实胶片/摄影肌理统一"
+   ]
+  },
+  "status": "official",
+  "note": "dev15：按 QwenLM/Qwen-Image-2.1 官方 prompt_rewrite/system_prompt_t2i.txt 的结构改写（2026-11-12 取）。",
+  "words": "中文 120–220 字（官方“走画面”写法，观察者口吻）"
+ }
+}

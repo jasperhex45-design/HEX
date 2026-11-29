@@ -1,0 +1,77 @@
+[
+ {
+  "cmd": "start",
+  "brief": "我想做一张蔚来 EP9 汽车海报，至少补一张能看清 EP9 侧前方比例和尾翼的官方实车照片",
+  "caps": "search,open",
+  "host": "Claude Opus 5.5（脚本化模拟；用户为模拟）"
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "这是两张附件，你看看",
+   "refs": [
+    {
+     "src": "用户图片:EP9 侧前方",
+     "found_by": "user",
+     "seen": "image",
+     "why": "对应「至少补一张能看清 EP9 侧前方比例和尾翼」",
+     "takeaways": [
+      "侧前三分之四，车头朝右，可见低车头与轮拱比例"
+     ],
+     "status": "candidate"
+    }
+   ]
+  },
+  "expect_ok": false
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "这是两张附件，你看看",
+   "caps_update": {
+    "add": [
+     "see",
+     "generate"
+    ],
+    "why": "用户发来附件"
+   },
+   "refs": [
+    {
+     "src": "用户图片:EP9 侧前方",
+     "found_by": "user",
+     "seen": "image",
+     "why": "对应「至少补一张能看清 EP9 侧前方比例和尾翼」",
+     "takeaways": [
+      "侧前三分之四，车头朝右，可见低车头与轮拱比例"
+     ],
+     "status": "candidate"
+    }
+   ]
+  },
+  "expect_ok": false
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "这是两张附件，你看看",
+   "caps_update": {
+    "add": [
+     "see"
+    ],
+    "why": "用户这一轮发来图片附件，宿主能看到像素"
+   },
+   "refs": [
+    {
+     "src": "用户图片:EP9 侧前方",
+     "found_by": "user",
+     "seen": "image",
+     "why": "对应「至少补一张能看清 EP9 侧前方比例和尾翼」",
+     "takeaways": [
+      "侧前三分之四，车头朝右，可见低车头与轮拱比例"
+     ],
+     "status": "candidate"
+    }
+   ]
+  }
+ }
+]

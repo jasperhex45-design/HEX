@@ -1,0 +1,4 @@
+replay_expectations.a8.json：推出 4 条（A8-KW），与已登记的一致：True
+replay_expectations.a8-quote.json：推出 2 条（A8-QUOTE），与已登记的一致：True
+a7 已登记 9 条；a8 共推出 6 条；全部一致：True
+exit=0

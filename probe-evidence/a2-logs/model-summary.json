@@ -1,0 +1,117 @@
+[
+  {
+    "case": "model-negation-0",
+    "expected": "bind currently selected 即梦, not rejected old model",
+    "actual": {
+      "understood": {
+        "模型": {
+          "value": "midjourney",
+          "source": "user",
+          "quote": "midjourney",
+          "hard": false
+        }
+      },
+      "draft_ok": false,
+      "errors": [
+        "draft.model：用户点名的是 Midjourney（原话：midjourney），不能换成 Seedream（即梦/豆包系）"
+      ]
+    }
+  },
+  {
+    "case": "model-negation-1",
+    "expected": "bind currently selected 即梦, not rejected old model",
+    "actual": {
+      "understood": {
+        "模型": {
+          "value": "midjourney",
+          "source": "user",
+          "quote": "midjourney",
+          "hard": false
+        }
+      },
+      "draft_ok": false,
+      "errors": [
+        "draft.model：用户点名的是 Midjourney（原话：midjourney），不能换成 Seedream（即梦/豆包系）"
+      ]
+    }
+  },
+  {
+    "case": "model-negation-2",
+    "expected": "bind currently selected 即梦, not rejected old model",
+    "actual": {
+      "understood": {
+        "模型": {
+          "value": "midjourney",
+          "source": "user",
+          "quote": "midjourney",
+          "hard": false
+        }
+      },
+      "draft_ok": false,
+      "errors": [
+        "draft.model：用户点名的是 Midjourney（原话：midjourney），不能换成 Seedream（即梦/豆包系）"
+      ]
+    }
+  },
+  {
+    "case": "positive-avoid-dropped",
+    "expected": "hard exclusion must survive rendered prompt",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135656-aaa7",
+      "user_text": "【提示词】（按 Gemini 图像（Nano Banana） 的写法）\nA cat sitting on a wooden table, soft window light from the left, warm brown and cream palette, cat in the lower right with empty space on the left. Do not include: 人物.\n【模型】Gemini 图像（Nano Banana）（你指定的）\n【我替你定的】\n- 左侧窗户柔光（柔光保留毛发层次）\n- 暖棕与奶白（减少背景颜色干扰）\n- 右下主体左侧留白（留白让猫轮廓清楚）\n没问题请单独回「确认」；想改哪里直接说。",
+      "warnings": [
+        "文字自检（不代表画面效果）：没看到构图或景别：主体在哪、多大、从哪看"
+      ],
+      "understood": {
+        "模型": {
+          "value": "nano-banana",
+          "source": "user",
+          "quote": "nano banana",
+          "hard": false
+        },
+        "排除:人物": {
+          "value": "人物",
+          "source": "user",
+          "quote": "不要人物",
+          "hard": true
+        }
+      },
+      "next": {
+        "do": "wait",
+        "say": "已发给用户，等他回复（草稿要等用户单独回「确认」）。"
+      }
+    }
+  },
+  {
+    "case": "flux-avoid-dropped",
+    "expected": "hard exclusion must survive final prompt as positive equivalent",
+    "actual": {
+      "ok": true,
+      "session": "hx-20261108-135656-c018",
+      "user_text": "【提示词】（按 FLUX 的写法）\nA cat sitting on a wooden table, soft window light from the left, warm brown and cream palette, cat in the lower right with empty space on the left.\n【模型】FLUX（你指定的）\n【我替你定的】\n- 左侧窗户柔光（柔光保留毛发层次）\n- 暖棕与奶白（减少背景颜色干扰）\n- 右下主体左侧留白（留白让猫轮廓清楚）\n没问题请单独回「确认」；想改哪里直接说。",
+      "warnings": [
+        "FLUX 不支持负面提示：avoid 不会写进提示词，请把它改写成正面描述",
+        "文字自检（不代表画面效果）：没看到构图或景别：主体在哪、多大、从哪看"
+      ],
+      "understood": {
+        "模型": {
+          "value": "flux",
+          "source": "user",
+          "quote": "flux",
+          "hard": false
+        },
+        "排除:人物": {
+          "value": "人物",
+          "source": "user",
+          "quote": "不要人物",
+          "hard": true
+        }
+      },
+      "next": {
+        "do": "wait",
+        "say": "已发给用户，等他回复（草稿要等用户单独回「确认」）。"
+      }
+    }
+  }
+]

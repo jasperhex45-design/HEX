@@ -1,0 +1,2527 @@
+{
+  "format": "hexagent.pose_angle_recipes.v1",
+  "sources": [
+    {
+      "id": "xoxxel-camera-prompts",
+      "project": "XOXXEL/camera-prompts",
+      "creator": "XOXXEL",
+      "url": "https://github.com/XOXXEL/camera-prompts",
+      "license": "MIT",
+      "license_url": "https://github.com/XOXXEL/camera-prompts/blob/main/LICENSE",
+      "input_file": "xoxxel_camera_prompts/camera-prompt-EN.md",
+      "input_sha256": "d2eea723ac72f59c8ca0598a6adb662bd9879fd979e2aa8185b0cd1c99c73ba9",
+      "extracted_count": 40,
+      "changes": "40节全量保留，斜线别名归同一词条；通用提示词去除赛车示例模板；中文名、视觉效果、物理锚点和防反提示由HEX整理。"
+    },
+    {
+      "id": "slay-camera-guides",
+      "project": "Slay Camera Guides",
+      "creator": "Slay Camera",
+      "url": "https://www.slaycamera.com/guides",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "input_file": "slay_guides.json",
+      "input_sha256": "145e6bb521f0866a8dabafa367e2ee007675e27e34c4bd9f24b412a02151d821",
+      "extracted_count": 14,
+      "changes": "14套配方按指定字段提取，steps重命名为setup_steps；原数值、单位、落点、类别与tip完整保留。"
+    },
+    {
+      "id": "shisei-pose-catalog",
+      "project": "SHISEI pose catalog",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "input_file": "shisei_catalog.json",
+      "input_sha256": "e01c7f8389b7d24c5fd2739cb4ac3b9af99758d30f4bd0a9231d8d97ae5cf79b",
+      "selection": {
+        "series": [
+          "std",
+          "upper"
+        ],
+        "rating": "general"
+      },
+      "extracted_count": 98,
+      "changes": "仅提取白名单记录的六个指定字段；U035/U040分类中性化为上半身手势，其余字段原样保留；views中的null表示原数据缺少视图。"
+    }
+  ],
+  "camera_angles": [
+    {
+      "id": "low-angle",
+      "name_en": "Low-Angle Shot",
+      "name_zh": "低仰拍",
+      "category": "low_angle",
+      "prompt_terms": [
+        "low-angle shot",
+        "upward perspective"
+      ],
+      "visual_effect": "低机位向上建立体量、力量与主导感。",
+      "physical_anchors": [
+        "前景鞋底/下颌底面 + 背景高空/顶棚汇聚",
+        "相机贴近地面，从主体前方或侧面向上拍。"
+      ],
+      "avoid_reversal": [
+        "禁用向下俯视或只见主体顶面的描述。"
+      ]
+    },
+    {
+      "id": "eye-level",
+      "name_en": "Eye-Level Shot",
+      "name_zh": "平视",
+      "category": "eye_level",
+      "prompt_terms": [
+        "eye-level shot",
+        "camera at subject eye level"
+      ],
+      "visual_effect": "平视呈现自然比例与面对面的临场感。",
+      "physical_anchors": [
+        "相机与主体视线等高，地平线保持水平。"
+      ],
+      "avoid_reversal": [
+        "禁把平视改写为俯拍或贴地仰拍。"
+      ]
+    },
+    {
+      "id": "high-angle",
+      "name_en": "High-Angle Shot",
+      "name_zh": "高机位俯拍",
+      "category": "high_angle",
+      "prompt_terms": [
+        "high-angle shot",
+        "viewed from above",
+        "camera angled downward"
+      ],
+      "visual_effect": "从上方检查主体顶面、轮廓与周边位置。",
+      "physical_anchors": [
+        "见发顶/头饰顶部、向下收缩肩线、背景为地面/地板/台阶",
+        "原示例相机高约2–3米或更高，镜头略向下。"
+      ],
+      "avoid_reversal": [
+        "禁写天花板/穹顶/高空防翻回仰拍"
+      ]
+    },
+    {
+      "id": "bird-eye-view",
+      "name_en": "Bird's-Eye View",
+      "name_zh": "鸟瞰／垂直顶拍",
+      "category": "high_angle",
+      "prompt_terms": [
+        "bird's-eye view",
+        "bird’s-eye view",
+        "top-down shot",
+        "overhead view",
+        "90-degree downward view"
+      ],
+      "visual_effect": "90度垂直俯视突出平面几何、色块与位置关系。",
+      "physical_anchors": [
+        "见发顶/头饰顶部、向下收缩肩线、背景为地面/地板/台阶",
+        "相机在主体正上方，光轴垂直向下90度。"
+      ],
+      "avoid_reversal": [
+        "禁写天花板/穹顶/高空防翻回仰拍",
+        "禁把垂直顶拍写成仅轻微高机位。"
+      ]
+    },
+    {
+      "id": "worm-eye-view",
+      "name_en": "Worm's-Eye View",
+      "name_zh": "虫视／贴地仰拍",
+      "category": "low_angle",
+      "prompt_terms": [
+        "worm's-eye view",
+        "worm’s-eye view",
+        "ground-level upward view"
+      ],
+      "visual_effect": "极低视点向上形成强烈体量与英雄感。",
+      "physical_anchors": [
+        "前景鞋底/下颌底面 + 背景高空/顶棚汇聚",
+        "相机非常接近地面，从主体下方朝上。"
+      ],
+      "avoid_reversal": [
+        "禁把近地机位写成俯视顶面。"
+      ]
+    },
+    {
+      "id": "over-the-shoulder",
+      "name_en": "Over-the-Shoulder Shot",
+      "name_zh": "越肩镜头",
+      "category": "viewpoint",
+      "prompt_terms": [
+        "over-the-shoulder shot",
+        "foreground shoulder",
+        "subject beyond shoulder"
+      ],
+      "visual_effect": "用前景肩部建立身在场内的观看关系。",
+      "physical_anchors": [
+        "肩部和部分头部在前景；被观看主体或道路在焦点内。"
+      ],
+      "avoid_reversal": [
+        "禁省掉前景肩部而退化成普通背面镜头。"
+      ]
+    },
+    {
+      "id": "close-up",
+      "name_en": "Close-Up Shot",
+      "name_zh": "特写",
+      "category": "shot_size",
+      "prompt_terms": [
+        "close-up shot",
+        "tight framing",
+        "shallow depth of field"
+      ],
+      "visual_effect": "局部充满画面，突出细节与近距离触感。",
+      "physical_anchors": [
+        "原示例距离约30–80厘米，仅取主体一部分。"
+      ],
+      "avoid_reversal": [
+        "禁把特写写成包含完整主体的远景。"
+      ]
+    },
+    {
+      "id": "mid-shot",
+      "name_en": "Mid-Shot",
+      "name_zh": "中景",
+      "category": "shot_size",
+      "prompt_terms": [
+        "mid-shot",
+        "medium shot"
+      ],
+      "visual_effect": "中距离平衡主体细节、比例与真实场景感。",
+      "physical_anchors": [
+        "原示例距离约2–3米，平视或略低，主体主要结构可读。"
+      ],
+      "avoid_reversal": [
+        "禁把汽车示例的整车范围硬套为人物半身定义。"
+      ]
+    },
+    {
+      "id": "full-body",
+      "name_en": "Full-Body Shot",
+      "name_zh": "全身／完整主体镜头",
+      "category": "shot_size",
+      "prompt_terms": [
+        "full-body shot",
+        "entire subject visible"
+      ],
+      "visual_effect": "完整呈现从底到顶的轮廓与比例。",
+      "physical_anchors": [
+        "原示例距离约4–6米，主体从底到顶完整入镜。"
+      ],
+      "avoid_reversal": [
+        "禁在关节或主体端部无意裁断。"
+      ]
+    },
+    {
+      "id": "dutch-angle",
+      "name_en": "Dutch Angle / Tilted Shot",
+      "name_zh": "荷兰角／倾斜镜头",
+      "category": "composition",
+      "prompt_terms": [
+        "dutch angle",
+        "tilted shot",
+        "diagonal horizon"
+      ],
+      "visual_effect": "倾斜地平线制造能量、不稳定与动作张力。",
+      "physical_anchors": [
+        "相机绕光轴旋转约10–30度，地平线成为斜线。"
+      ],
+      "avoid_reversal": [
+        "禁把绕轴旋转混写成相机向上或向下俯仰。"
+      ]
+    },
+    {
+      "id": "wide-shot",
+      "name_en": "Wide Shot",
+      "name_zh": "远景",
+      "category": "shot_size",
+      "prompt_terms": [
+        "wide shot",
+        "subject within environment"
+      ],
+      "visual_effect": "主体与环境同框，强调空间、尺度和自由感。",
+      "physical_anchors": [
+        "原示例相机距主体约10–30米，环境占明显面积。"
+      ],
+      "avoid_reversal": [
+        "禁只换广角焦段却把主体拍成紧特写。"
+      ]
+    },
+    {
+      "id": "rear-low-angle",
+      "name_en": "Over-the-shoulder / Rear Low Angle",
+      "name_zh": "后方低机位越肩视角",
+      "category": "low_angle",
+      "prompt_terms": [
+        "over-the-shoulder",
+        "rear low angle",
+        "over-the-shoulder rear low-angle shot",
+        "upward rear perspective"
+      ],
+      "visual_effect": "后方低视点配前方空间，产生推进与电影动势。",
+      "physical_anchors": [
+        "前景鞋底/下颌底面 + 背景高空/顶棚汇聚",
+        "相机位于主体后方近地处，略向上，前方道路可见。"
+      ],
+      "avoid_reversal": [
+        "禁改成正面俯拍；使用越肩名称时保留前景肩部。"
+      ]
+    },
+    {
+      "id": "top-down-rear",
+      "name_en": "Top-down rear perspective / Dynamic overhead view",
+      "name_zh": "后上方俯拍／动态顶视",
+      "category": "high_angle",
+      "prompt_terms": [
+        "top-down rear perspective",
+        "dynamic overhead view",
+        "viewed from above and behind"
+      ],
+      "visual_effect": "后上方斜俯视同时呈现方向、前进道路与运动深度。",
+      "physical_anchors": [
+        "见发顶/头饰顶部、向下收缩肩线、背景为地面/地板/台阶",
+        "从后上方以约30–45度俯视，并非90度垂直向下。"
+      ],
+      "avoid_reversal": [
+        "禁写天花板/穹顶/高空防翻回仰拍",
+        "禁混写成正前方或地面向上视点。"
+      ]
+    },
+    {
+      "id": "three-quarter-rear",
+      "name_en": "Three-quarter rear shot / Eye-level cinematic composition",
+      "name_zh": "后三分之四视角",
+      "category": "eye_level",
+      "prompt_terms": [
+        "three-quarter rear shot",
+        "eye-level cinematic composition"
+      ],
+      "visual_effect": "背面与侧面同时可读，形成平衡的专业展示视角。",
+      "physical_anchors": [
+        "相机平视，位于主体后方偏左或偏右，背面与一侧同时可见。"
+      ],
+      "avoid_reversal": [
+        "禁只见正后方或只见完整侧面。"
+      ]
+    },
+    {
+      "id": "profile-side",
+      "name_en": "Profile side shot / Minimal composition",
+      "name_zh": "正侧面／极简构图",
+      "category": "eye_level",
+      "prompt_terms": [
+        "profile side shot",
+        "minimal composition",
+        "complete profile"
+      ],
+      "visual_effect": "纯侧面配简洁背景，集中展示主体外形。",
+      "physical_anchors": [
+        "相机水平位于主体侧面，仅一侧轮廓完整可见。"
+      ],
+      "avoid_reversal": [
+        "禁加入前后端的三分之四透视。"
+      ]
+    },
+    {
+      "id": "rear-low-tracking",
+      "name_en": "Rear low-angle cinematic tracking shot",
+      "name_zh": "后方贴地跟拍",
+      "category": "low_angle",
+      "prompt_terms": [
+        "rear low-angle cinematic tracking shot",
+        "rear ground-level tracking"
+      ],
+      "visual_effect": "后方近地向上跟随，路面线条带出速度与重量。",
+      "physical_anchors": [
+        "前景鞋底/下颌底面 + 背景高空/顶棚汇聚",
+        "相机在主体后方接近路面，与主体同向移动，视线略向上。"
+      ],
+      "avoid_reversal": [
+        "禁改成静止的高位鸟瞰。"
+      ]
+    },
+    {
+      "id": "tracking-shot",
+      "name_en": "Tracking Shot / Follow Shot",
+      "name_zh": "跟拍／追随镜头",
+      "category": "movement",
+      "prompt_terms": [
+        "tracking shot",
+        "follow shot",
+        "camera following parallel"
+      ],
+      "visual_effect": "同向移动维持主体关系，产生追随、速度与临场感。",
+      "physical_anchors": [
+        "相机与主体同向运动，可在后方、侧方或斜后方短距离跟随。"
+      ],
+      "avoid_reversal": [
+        "禁把相机跟随写成主体静止的普通展示。"
+      ]
+    },
+    {
+      "id": "establishing-shot",
+      "name_en": "Establishing Shot",
+      "name_zh": "建立镜头",
+      "category": "shot_size",
+      "prompt_terms": [
+        "establishing shot",
+        "wide cinematic view",
+        "environment dominant"
+      ],
+      "visual_effect": "用环境交代地点、光线与空间，主体可只占小部分。",
+      "physical_anchors": [
+        "原示例距离约30–100米或更远，中高视点展开完整空间。"
+      ],
+      "avoid_reversal": [
+        "禁把主体放大到遮住环境信息。"
+      ]
+    },
+    {
+      "id": "close-up-detail",
+      "name_en": "Close-up Detail Shot",
+      "name_zh": "细节特写",
+      "category": "shot_size",
+      "prompt_terms": [
+        "close-up detail shot",
+        "cinematic macro focus"
+      ],
+      "visual_effect": "限定局部与浅景深强化材质、反射和微小结构。",
+      "physical_anchors": [
+        "镜头非常接近某一具体部位，局部占据画面，焦点精确。"
+      ],
+      "avoid_reversal": [
+        "禁混成完整主体展示；焦点不能落在无关背景。"
+      ]
+    },
+    {
+      "id": "extreme-close-up",
+      "name_en": "Extreme Close-up",
+      "name_zh": "极近特写",
+      "category": "shot_size",
+      "prompt_terms": [
+        "extreme close-up",
+        "ultra-shallow depth of field",
+        "surface detail"
+      ],
+      "visual_effect": "单一表面细节与极浅景深让材质感成为主角。",
+      "physical_anchors": [
+        "原示例距表面仅数厘米，焦点集中在一个微小细节。"
+      ],
+      "avoid_reversal": [
+        "禁要求极近距离同时呈现整个人或完整物体。"
+      ]
+    },
+    {
+      "id": "wide-hero",
+      "name_en": "Wide Hero Shot",
+      "name_zh": "广景英雄镜头",
+      "category": "low_angle",
+      "prompt_terms": [
+        "wide hero shot",
+        "low cinematic angle",
+        "entire subject visible"
+      ],
+      "visual_effect": "低角度完整主体加局部环境，以光与对比聚焦主角。",
+      "physical_anchors": [
+        "前景鞋底/下颌底面 + 背景高空/顶棚汇聚",
+        "中等距离完整收入主体与部分周边，光和对比指向主角。"
+      ],
+      "avoid_reversal": [
+        "禁让环境抢走主体的第一视觉落点。"
+      ]
+    },
+    {
+      "id": "depth-composition",
+      "name_en": "Depth Composition",
+      "name_zh": "前中后景纵深构图",
+      "category": "composition",
+      "prompt_terms": [
+        "depth composition",
+        "cinematic depth composition",
+        "foreground midground background",
+        "strong depth perspective"
+      ],
+      "visual_effect": "前景、中景主体和远景形成层次，引导视线向深处移动。",
+      "physical_anchors": [
+        "前景有近处纹理或遮挡；主体在中景；环境在远景。"
+      ],
+      "avoid_reversal": [
+        "禁把三层安排在同一平面或让前景遮死主体。"
+      ]
+    },
+    {
+      "id": "tilt-up-down",
+      "name_en": "Tilt-up / Tilt-down",
+      "name_zh": "上摇／下摇",
+      "category": "movement",
+      "prompt_terms": [
+        "tilt-up",
+        "tilt-down",
+        "tilt-up cinematic shot",
+        "tilt-down cinematic shot",
+        "vertical camera tilt"
+      ],
+      "visual_effect": "上摇逐步揭示体量，下摇形成俯察、平静或收束。",
+      "physical_anchors": [
+        "上摇：视线从下方向上转；下摇：视线从上方向下转；运动保持平滑。"
+      ],
+      "avoid_reversal": [
+        "禁把镜头上下转动混成相机绕光轴旋转；静图应选择动作中的具体时点。"
+      ]
+    },
+    {
+      "id": "silhouette",
+      "name_en": "Silhouette Shot",
+      "name_zh": "剪影",
+      "category": "lighting",
+      "prompt_terms": [
+        "silhouette shot",
+        "strong backlight",
+        "dark subject outline"
+      ],
+      "visual_effect": "明亮背光与暗主体形成清晰轮廓和戏剧对比。",
+      "physical_anchors": [
+        "光源在主体后方并朝向相机，主体内部细节压暗，外轮廓清晰。"
+      ],
+      "avoid_reversal": [
+        "禁同时要求主体内部全面明亮与纯剪影。"
+      ]
+    },
+    {
+      "id": "reflection",
+      "name_en": "Reflection Shot",
+      "name_zh": "倒影镜头",
+      "category": "composition",
+      "prompt_terms": [
+        "reflection shot",
+        "mirror reflection",
+        "reflective foreground"
+      ],
+      "visual_effect": "反射表面重组主体，形成对称、层次与超现实感。",
+      "physical_anchors": [
+        "湿地、玻璃等反射面在前景，主体或局部在其中形成对应倒影。"
+      ],
+      "avoid_reversal": [
+        "禁把倒影当成独立复制主体，保持反射方向与接触关系。"
+      ]
+    },
+    {
+      "id": "pov",
+      "name_en": "POV (Point of View)",
+      "name_zh": "第一人称主观视角",
+      "category": "viewpoint",
+      "prompt_terms": [
+        "pov (point of view)",
+        "POV",
+        "point of view",
+        "first-person perspective"
+      ],
+      "visual_effect": "以角色眼睛的位置观看，建立沉浸式在场感。",
+      "physical_anchors": [
+        "相机位于观看者眼睛位置；驾驶示例可见方向盘、仪表与挡风玻璃。"
+      ],
+      "avoid_reversal": [
+        "禁同时以第三人称完整展示观看者本人。"
+      ]
+    },
+    {
+      "id": "panoramic-ultra-wide",
+      "name_en": "Panoramic / Ultra-wide",
+      "name_zh": "全景／超广角",
+      "category": "optics",
+      "prompt_terms": [
+        "panoramic",
+        "ultra-wide",
+        "panoramic shot",
+        "ultra-wide shot",
+        "wide environment scale"
+      ],
+      "visual_effect": "广阔环境和天地关系强调尺度、自由与延伸感。",
+      "physical_anchors": [
+        "远距离与宽视野纳入完整环境，地平线与天地空间可读。"
+      ],
+      "avoid_reversal": [
+        "禁把全景等同于极近特写；超广角近物会夸张透视。"
+      ]
+    },
+    {
+      "id": "low-light-night",
+      "name_en": "Low Light / Night Shot",
+      "name_zh": "低照度／夜景",
+      "category": "lighting",
+      "prompt_terms": [
+        "low light",
+        "night shot",
+        "low light night shot",
+        "limited light sources",
+        "deep contrast"
+      ],
+      "visual_effect": "有限局部光源与深暗区形成神秘、戏剧与兴奋感。",
+      "physical_anchors": [
+        "夜间或低照度环境，街灯等局部光源塑造明暗。"
+      ],
+      "avoid_reversal": [
+        "禁同时写成均匀充足的正午日光。"
+      ]
+    },
+    {
+      "id": "action-motion-blur",
+      "name_en": "Action / Motion Blur Shot",
+      "name_zh": "动作／运动模糊",
+      "category": "movement",
+      "prompt_terms": [
+        "action",
+        "motion blur shot",
+        "action motion blur shot",
+        "camera moving alongside",
+        "motion blur"
+      ],
+      "visual_effect": "运动拖影传达速度、能量和动态节奏。",
+      "physical_anchors": [
+        "相机快速随主体运动，方向一致的拖影显示速度。"
+      ],
+      "avoid_reversal": [
+        "禁把所有主体细节都抹糊到无法识别。"
+      ]
+    },
+    {
+      "id": "ground-level",
+      "name_en": "Low Perspective / Ground Level Shot",
+      "name_zh": "贴地低透视",
+      "category": "low_angle",
+      "prompt_terms": [
+        "low perspective",
+        "ground level shot",
+        "near-ground viewpoint",
+        "strong perspective lines"
+      ],
+      "visual_effect": "近地视点与强透视线强化体量和前进感。",
+      "physical_anchors": [
+        "前景鞋底/下颌底面 + 背景高空/顶棚汇聚",
+        "相机贴近路面朝主体前方，近大远小的线条清楚。"
+      ],
+      "avoid_reversal": [
+        "禁把低机位写成向下鸟瞰。"
+      ]
+    },
+    {
+      "id": "sunset",
+      "name_en": "Cinematic Sunset Shot",
+      "name_zh": "日落／日出电影镜头",
+      "category": "lighting",
+      "prompt_terms": [
+        "cinematic sunset shot",
+        "golden hour",
+        "warm sunlight",
+        "long shadows"
+      ],
+      "visual_effect": "暖柔光、长投影和金橙色调形成平静与戏剧氛围。",
+      "physical_anchors": [
+        "日出或日落低角度暖光，地面投影拉长。"
+      ],
+      "avoid_reversal": [
+        "禁同时要求冷白正午顶光和短投影。"
+      ]
+    },
+    {
+      "id": "rain",
+      "name_en": "Cinematic Rain Shot",
+      "name_zh": "雨景电影镜头",
+      "category": "lighting",
+      "prompt_terms": [
+        "cinematic rain shot",
+        "wet ground reflections",
+        "visible raindrops"
+      ],
+      "visual_effect": "雨滴、湿地与反射增加戏剧、层次和真实天气感。",
+      "physical_anchors": [
+        "可见降雨、湿润表面和地面反光，受光方向一致。"
+      ],
+      "avoid_reversal": [
+        "禁保留完全干燥无雨痕的地面。"
+      ]
+    },
+    {
+      "id": "fog",
+      "name_en": "Cinematic Fog Shot",
+      "name_zh": "雾景电影镜头",
+      "category": "lighting",
+      "prompt_terms": [
+        "cinematic fog shot",
+        "soft diffused lighting",
+        "atmospheric depth"
+      ],
+      "visual_effect": "雾或尘使光线柔散，远近层次更含蓄、神秘。",
+      "physical_anchors": [
+        "近处清晰，远处随雾散射逐步降低对比；光束受雾影响。"
+      ],
+      "avoid_reversal": [
+        "禁把所有深度层都写成同等锐利高对比。"
+      ]
+    },
+    {
+      "id": "backlight",
+      "name_en": "Cinematic Backlight Shot",
+      "name_zh": "电影逆光",
+      "category": "lighting",
+      "prompt_terms": [
+        "cinematic backlight shot",
+        "strong backlight",
+        "rim lighting"
+      ],
+      "visual_effect": "主体后方强光勾勒边缘与形状，增加戏剧和能量。",
+      "physical_anchors": [
+        "光源位于主体后方向相机发光，轮廓出现亮边。"
+      ],
+      "avoid_reversal": [
+        "禁把逆光标成光源位于相机后方的正面照明。"
+      ]
+    },
+    {
+      "id": "wide-aperture",
+      "name_en": "Cinematic Wide Aperture Shot",
+      "name_zh": "大光圈浅景深",
+      "category": "optics",
+      "prompt_terms": [
+        "cinematic wide aperture shot",
+        "shallow depth of field",
+        "subject in sharp focus"
+      ],
+      "visual_effect": "清晰主体与艺术化虚焦背景分离，集中注意力。",
+      "physical_anchors": [
+        "焦点在主体，背景明显虚化；明确需要清楚的范围。"
+      ],
+      "avoid_reversal": [
+        "禁同时要求整幅从近到远完全清晰。"
+      ]
+    },
+    {
+      "id": "low-contrast",
+      "name_en": "Cinematic Low Contrast Shot",
+      "name_zh": "低反差电影镜头",
+      "category": "lighting",
+      "prompt_terms": [
+        "cinematic low contrast shot",
+        "soft tonal gradients",
+        "gentle lighting"
+      ],
+      "visual_effect": "柔和明暗过渡保留阴影与亮部细节，呈现平静自然。",
+      "physical_anchors": [
+        "高光和阴影保留细节，明暗边界柔和。"
+      ],
+      "avoid_reversal": [
+        "禁叠加死黑阴影、刺眼硬白与极强明暗对撞。"
+      ]
+    },
+    {
+      "id": "high-contrast",
+      "name_en": "Cinematic High Contrast Shot",
+      "name_zh": "高反差电影镜头",
+      "category": "lighting",
+      "prompt_terms": [
+        "cinematic high contrast shot",
+        "deep shadows",
+        "dramatic highlights"
+      ],
+      "visual_effect": "深影和亮部形成强烈戏剧与形体强调。",
+      "physical_anchors": [
+        "明显亮暗分区，关键结构在强对比下仍能辨认。"
+      ],
+      "avoid_reversal": [
+        "禁同时要求全场均匀柔和无阴影。"
+      ]
+    },
+    {
+      "id": "wide-angle",
+      "name_en": "Cinematic Wide Angle Shot",
+      "name_zh": "电影广角镜头",
+      "category": "optics",
+      "prompt_terms": [
+        "cinematic wide angle shot",
+        "wide-angle lens",
+        "expansive environment"
+      ],
+      "visual_effect": "广角视野与近远关系扩大空间深度和尺度感。",
+      "physical_anchors": [
+        "宽视野纳入环境，近远物体的尺度差和纵深线条可读。"
+      ],
+      "avoid_reversal": [
+        "禁把广角混成远距离长焦的压缩空间效果。"
+      ]
+    },
+    {
+      "id": "telephoto",
+      "name_en": "Cinematic Telephoto Shot",
+      "name_zh": "电影长焦镜头",
+      "category": "optics",
+      "prompt_terms": [
+        "cinematic telephoto shot",
+        "telephoto lens",
+        "compressed perspective"
+      ],
+      "visual_effect": "长焦突出主体、压缩景物关系并集中细节。",
+      "physical_anchors": [
+        "后退取景并使用长焦，使主体突出、远近尺度更接近。"
+      ],
+      "avoid_reversal": [
+        "禁用贴近主体的超广角夸张透视描述。"
+      ]
+    },
+    {
+      "id": "low-angle-wide",
+      "name_en": "Cinematic Low Angle Wide Shot",
+      "name_zh": "低仰拍广景",
+      "category": "low_angle",
+      "prompt_terms": [
+        "cinematic low angle wide shot",
+        "low-angle wide shot",
+        "dramatic perspective"
+      ],
+      "visual_effect": "低角度与广阔环境共同突出主角体量和宏大感。",
+      "physical_anchors": [
+        "前景鞋底/下颌底面 + 背景高空/顶棚汇聚",
+        "低机位纳入主体及宽阔环境，保持清楚的尺度对照。"
+      ],
+      "avoid_reversal": [
+        "禁写成高位向下压缩主体或长焦紧特写。"
+      ]
+    }
+  ],
+  "composition_recipes": [
+    {
+      "id": 1,
+      "slug": "portrait-1",
+      "name": "Portrait 1",
+      "category": "Portrait",
+      "principle": "Centered full-body portrait",
+      "setup_steps": [
+        {
+          "label": "Camera height",
+          "detail": "Hold the camera at the subject's chest height."
+        },
+        {
+          "label": "1.5x zoom",
+          "detail": "Shoot with 1.5x zoom to keep proportions natural."
+        },
+        {
+          "label": "4m+ distance",
+          "detail": "Stand at least 4 metres away from the subject."
+        },
+        {
+          "label": "Head at center",
+          "detail": "Align the subject's head with the center of the frame."
+        }
+      ],
+      "tip": null
+    },
+    {
+      "id": 2,
+      "slug": "portrait-2",
+      "name": "Portrait 2",
+      "category": "Portrait",
+      "principle": "Rule of thirds portrait",
+      "setup_steps": [
+        {
+          "label": "Camera height",
+          "detail": "Hold the camera at the subject's chest height."
+        },
+        {
+          "label": "2x zoom",
+          "detail": "Shoot with 2x zoom."
+        },
+        {
+          "label": "4m+ distance",
+          "detail": "Stand at least 4 metres away from the subject."
+        },
+        {
+          "label": "Head on top 1/3 line",
+          "detail": "Align the head near the top third guide line."
+        }
+      ],
+      "tip": null
+    },
+    {
+      "id": 3,
+      "slug": "close-up",
+      "name": "Close Up",
+      "category": "Portrait",
+      "principle": "Telephoto half-body portrait",
+      "setup_steps": [
+        {
+          "label": "Camera height",
+          "detail": "Hold the camera at the subject's chest height."
+        },
+        {
+          "label": "3x zoom",
+          "detail": "Shoot with 3x zoom."
+        },
+        {
+          "label": "4m+ distance",
+          "detail": "Stand at least 4 metres away from the subject."
+        },
+        {
+          "label": "Head on top 1/3 line",
+          "detail": "Align the head near the top third guide line."
+        }
+      ],
+      "tip": null
+    },
+    {
+      "id": 4,
+      "slug": "side-chick",
+      "name": "Side Chick",
+      "category": "Portrait",
+      "principle": "Off-center environmental portrait",
+      "setup_steps": [
+        {
+          "label": "Camera height",
+          "detail": "Hold the camera at the subject's chest height."
+        },
+        {
+          "label": "3–4x zoom",
+          "detail": "Shoot with 3–4x zoom."
+        },
+        {
+          "label": "8m+ distance",
+          "detail": "Stand at least 8 metres away from the subject."
+        },
+        {
+          "label": "Head on top 1/3 line",
+          "detail": "Place the subject in the side box with the head near the top third line."
+        }
+      ],
+      "tip": null
+    },
+    {
+      "id": 5,
+      "slug": "travel-shot",
+      "name": "Travel Shot",
+      "category": "Travel & scenery",
+      "principle": "Small subject, big scenery",
+      "setup_steps": [
+        {
+          "label": "Front light",
+          "detail": "Face the scene with the sun behind you, ideally when shadows are minimal."
+        },
+        {
+          "label": "High 15°",
+          "detail": "Look down at a 15° angle, shooting from slightly higher than the subject."
+        },
+        {
+          "label": "2–3x zoom",
+          "detail": "Stay 5–10 metres from the subject and use 2–3x zoom."
+        },
+        {
+          "label": "Subject placement",
+          "detail": "Place the subject small at the bottom center to emphasize the scenery."
+        }
+      ],
+      "tip": "For two people, place them in the bottom corners facing each other."
+    },
+    {
+      "id": 6,
+      "slug": "one-third",
+      "name": "One-Third",
+      "category": "Travel & scenery",
+      "principle": "Rule of thirds — subject in the lower third",
+      "setup_steps": [
+        {
+          "label": "Any direction",
+          "detail": "Works in any light direction; looks especially natural with side light."
+        },
+        {
+          "label": "Eye level",
+          "detail": "Set the camera at eye level and shoot."
+        },
+        {
+          "label": "1.5x zoom",
+          "detail": "Stay at least 3 metres from the scene and use 1.5x zoom."
+        },
+        {
+          "label": "1/3 placement",
+          "detail": "Place the main scene in the 1/3 area, separate it from its surroundings and line it up with the rule-of-thirds grid."
+        }
+      ],
+      "tip": "Use horizontal lines or pillars, such as bridges, to separate the areas."
+    },
+    {
+      "id": 7,
+      "slug": "two-third",
+      "name": "Two-Third",
+      "category": "Travel & scenery",
+      "principle": "Rule of thirds — subject fills two-thirds",
+      "setup_steps": [
+        {
+          "label": "Any direction",
+          "detail": "Works in any light direction; looks especially natural with side light."
+        },
+        {
+          "label": "Eye level",
+          "detail": "Set the camera at eye level and shoot."
+        },
+        {
+          "label": "1.5x zoom",
+          "detail": "Stay at least 3 metres from the scene and use 1.5x zoom."
+        },
+        {
+          "label": "2/3 placement",
+          "detail": "Place the main scene in the 2/3 area, separate it from its surroundings and line it up with the rule-of-thirds grid."
+        }
+      ],
+      "tip": "Use horizontal lines or pillar-like elements to separate the areas."
+    },
+    {
+      "id": 8,
+      "slug": "vanishing-point",
+      "name": "Vanishing Point",
+      "category": "Food & café",
+      "principle": "Corner lines converging on the subject",
+      "setup_steps": [
+        {
+          "label": "Side light",
+          "detail": "Use natural light from a window-side seat."
+        },
+        {
+          "label": "High 45°",
+          "detail": "Shoot looking down at a 45° angle from above."
+        },
+        {
+          "label": "2–4x zoom",
+          "detail": "Stay at least 2 metres from the scene and use 2–4x zoom."
+        },
+        {
+          "label": "Corner placement",
+          "detail": "Place the subject at the center, inside the square table corner."
+        }
+      ],
+      "tip": "Clear everything except the background, the table and the subject."
+    },
+    {
+      "id": 9,
+      "slug": "one-point-vertex",
+      "name": "One-Point Vertex",
+      "category": "Food & café",
+      "principle": "Single subject on a grid intersection",
+      "setup_steps": [
+        {
+          "label": "Side light",
+          "detail": "Use natural light from a window-side seat."
+        },
+        {
+          "label": "High 45°",
+          "detail": "Shoot looking down at a 45° angle from above."
+        },
+        {
+          "label": "2–4x zoom",
+          "detail": "Stay at least 2 metres away and use 2–4x zoom."
+        },
+        {
+          "label": "Vertex placement",
+          "detail": "Place the subject diagonally at a grid intersection and leave the opposite side empty."
+        }
+      ],
+      "tip": "This emphasizes the subject while conveying depth."
+    },
+    {
+      "id": 10,
+      "slug": "two-point-vertex",
+      "name": "Two-Point Vertex",
+      "category": "Food & café",
+      "principle": "Two subjects on a diagonal",
+      "setup_steps": [
+        {
+          "label": "Side light",
+          "detail": "Use natural light from a window-side seat."
+        },
+        {
+          "label": "High 45°",
+          "detail": "Shoot looking down at a 45° angle from above."
+        },
+        {
+          "label": "2–4x zoom",
+          "detail": "Stay at least 2 metres away and use 2–4x zoom."
+        },
+        {
+          "label": "Vertex placement",
+          "detail": "Place the two subjects diagonally at grid intersections — the smaller one at the bottom, the larger one at the top."
+        }
+      ],
+      "tip": "A diagonal arrangement adds visual tension."
+    },
+    {
+      "id": 11,
+      "slug": "triangle-1",
+      "name": "Triangle 1",
+      "category": "Food & café",
+      "principle": "Three subjects in a triangle",
+      "setup_steps": [
+        {
+          "label": "Side light",
+          "detail": "Use natural light from a window-side seat."
+        },
+        {
+          "label": "High 45°",
+          "detail": "Shoot looking down at a 45° angle from above."
+        },
+        {
+          "label": "2–4x zoom",
+          "detail": "Stay at least 2 metres from the scene and use 2–4x zoom."
+        },
+        {
+          "label": "Triangle placement",
+          "detail": "Arrange three subjects in the 2/3 area as the points of a triangle."
+        }
+      ],
+      "tip": "Place smaller subjects at the bottom so the larger ones aren't blocked."
+    },
+    {
+      "id": 12,
+      "slug": "triangle-2",
+      "name": "Triangle 2",
+      "category": "Food & café",
+      "principle": "Wide triangle across the frame",
+      "setup_steps": [
+        {
+          "label": "Side light",
+          "detail": "Use natural light from a window-side seat."
+        },
+        {
+          "label": "High 45°",
+          "detail": "Shoot looking down at a 45° angle from above."
+        },
+        {
+          "label": "2–4x zoom",
+          "detail": "Stay at least 2 metres from the scene and use 2–4x zoom."
+        },
+        {
+          "label": "Triangle placement",
+          "detail": "Arrange three subjects as the points of a triangle."
+        }
+      ],
+      "tip": "Place smaller subjects at the bottom so the larger ones aren't blocked."
+    },
+    {
+      "id": 13,
+      "slug": "aerial-triangle",
+      "name": "Aerial Triangle",
+      "category": "Food & café",
+      "principle": "Top-down flat lay, items in a triangle",
+      "setup_steps": [
+        {
+          "label": "Side light",
+          "detail": "Use natural light from a window-side seat."
+        },
+        {
+          "label": "Top-down (90°)",
+          "detail": "Shoot straight down at a 90° vertical angle."
+        },
+        {
+          "label": "1–2x zoom",
+          "detail": "Stay at least 1 metre from the subject and use 1–2x zoom."
+        },
+        {
+          "label": "Triangle placement",
+          "detail": "Place the table in the 2/3 area and arrange the items as triangle points."
+        }
+      ],
+      "tip": "Clear everything except the background, the table and the subject."
+    },
+    {
+      "id": 14,
+      "slug": "one-point-aerial",
+      "name": "One-Point Aerial",
+      "category": "Food & café",
+      "principle": "Top-down flat lay, single hero dish",
+      "setup_steps": [
+        {
+          "label": "Side light",
+          "detail": "Use natural light from a window-side seat."
+        },
+        {
+          "label": "Top-down (90°)",
+          "detail": "Shoot straight down at a 90° vertical angle."
+        },
+        {
+          "label": "1–2x zoom",
+          "detail": "Stay at least 1 metre from the subject and use 1–2x zoom."
+        },
+        {
+          "label": "Subject placement",
+          "detail": "Align the table with the 2/3 area and place the subject at the center of the bottom grid line."
+        }
+      ],
+      "tip": "Clear everything except the background, the table and the subject."
+    }
+  ],
+  "safe_poses": [
+    {
+      "id": "P001",
+      "class_cn": "坐姿",
+      "name_cn": "后仰坐・单膝竖起",
+      "name_en": "Sitting leaning back, one knee raised",
+      "desc_en": "sitting on the floor leaning back with her torso arched slightly backward, one knee raised and bent, the other leg extended forward, both hands resting on the floor behind her for support",
+      "views": {
+        "front": "std_P001_front.webp",
+        "diag": "std_P001_diag.webp",
+        "side": "std_P001_side.webp",
+        "above": "std_P001_above.webp",
+        "below": "std_P001_below.webp"
+      }
+    },
+    {
+      "id": "P002",
+      "class_cn": "坐姿",
+      "name_cn": "单手支撑・双腿前伸",
+      "name_en": "Sitting, one-hand support, legs swept forward",
+      "desc_en": "sitting on the floor with both legs swept together toward the front-left, leaning on one hand placed flat on the floor beside her for support, torso upright",
+      "views": {
+        "front": "std_P002_front.webp",
+        "diag": "std_P002_diag.webp",
+        "side": "std_P002_side.webp",
+        "above": "std_P002_above.webp",
+        "below": "std_P002_below.webp"
+      }
+    },
+    {
+      "id": "P003",
+      "class_cn": "坐姿",
+      "name_cn": "双手后撑・挺胸坐",
+      "name_en": "Sitting, hands behind, chest out",
+      "desc_en": "sitting on the floor with legs extended forward, both hands on the floor behind her supporting her, chest pushed out proudly",
+      "views": {
+        "front": "std_P003_front.webp",
+        "diag": "std_P003_diag.webp",
+        "side": "std_P003_side.webp",
+        "above": "std_P003_above.webp",
+        "below": "std_P003_below.webp"
+      }
+    },
+    {
+      "id": "P004",
+      "class_cn": "坐姿",
+      "name_cn": "三角坐・双膝左倾",
+      "name_en": "Triangle sit, knees tilted left",
+      "desc_en": "sitting on the floor with her legs folded beneath her in a triangle shape, both knees tilted over to her left side, hands resting in her lap",
+      "views": {
+        "front": "std_P004_front.webp",
+        "diag": "std_P004_diag.webp",
+        "side": "std_P004_side.webp",
+        "above": "std_P004_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P005",
+      "class_cn": "坐姿",
+      "name_cn": "单膝竖起・手触发",
+      "name_en": "Sitting, one knee raised, hand in hair",
+      "desc_en": "sitting on the floor with one knee raised and bent, the other leg extended, one hand raised touching her hair",
+      "views": {
+        "front": "std_P005_front.webp",
+        "diag": "std_P005_diag.webp",
+        "side": "std_P005_side.webp",
+        "above": "std_P005_above.webp",
+        "below": "std_P005_below.webp"
+      }
+    },
+    {
+      "id": "P006",
+      "class_cn": "坐姿",
+      "name_cn": "双腿斜伸・手扶腰",
+      "name_en": "Sitting, legs extended diagonally, hand on hip",
+      "desc_en": "sitting on the floor, both legs extended straight out diagonally to her left side together, one hand resting on her hip, her other arm extended behind her with the hand on the floor supporting her upright torso",
+      "views": {
+        "front": "std_P006_front.webp",
+        "diag": "std_P006_diag.webp",
+        "side": "std_P006_side.webp",
+        "above": "std_P006_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P007",
+      "class_cn": "坐姿",
+      "name_cn": "双肘撑地俯卧",
+      "name_en": "Lying prone propped on both elbows",
+      "desc_en": "lying prone on the floor propped up on both elbows, upper body lifted, legs stretched out straight behind her",
+      "views": {
+        "front": "std_P007_front.webp",
+        "diag": "std_P007_diag.webp",
+        "side": "std_P007_side.webp",
+        "above": "std_P007_above.webp",
+        "below": "std_P007_below.webp"
+      }
+    },
+    {
+      "id": "P008",
+      "class_cn": "坐姿",
+      "name_cn": "双膝竖起・双手抱头",
+      "name_en": "Sitting, knees up, hands behind head",
+      "desc_en": "sitting on the floor with both knees raised and bent, feet flat on the floor, both hands clasped behind her head",
+      "views": {
+        "front": "std_P008_front.webp",
+        "diag": "std_P008_diag.webp",
+        "side": "std_P008_side.webp",
+        "above": "std_P008_above.webp",
+        "below": "std_P008_below.webp"
+      }
+    },
+    {
+      "id": "P009",
+      "class_cn": "坐姿",
+      "name_cn": "右倾・肘撑坐",
+      "name_en": "Sitting leaning right on elbow",
+      "desc_en": "sitting on the floor leaning over to her right side, propped up on her right elbow, legs extended together to her left",
+      "views": {
+        "front": "std_P009_front.webp",
+        "diag": null,
+        "side": "std_P009_side.webp",
+        "above": "std_P009_above.webp",
+        "below": "std_P009_below.webp"
+      }
+    },
+    {
+      "id": "P010",
+      "class_cn": "坐姿",
+      "name_cn": "手扶脚踝坐",
+      "name_en": "Sitting, hand resting on ankle",
+      "desc_en": "sitting on the floor with both legs extended straight forward, leaning slightly forward with one hand resting gently on her ankle",
+      "views": {
+        "front": "std_P010_front.webp",
+        "diag": "std_P010_diag.webp",
+        "side": "std_P010_side.webp",
+        "above": "std_P010_above.webp",
+        "below": "std_P010_below.webp"
+      }
+    },
+    {
+      "id": "P011",
+      "class_cn": "坐姿",
+      "name_cn": "双手抱头・挺胸",
+      "name_en": "Sitting, hands behind head, chest arched",
+      "desc_en": "sitting on the floor with legs extended forward, both hands clasped behind her head, chest arched outward",
+      "views": {
+        "front": "std_P011_front.webp",
+        "diag": "std_P011_diag.webp",
+        "side": "std_P011_side.webp",
+        "above": "std_P011_above.webp",
+        "below": "std_P011_below.webp"
+      }
+    },
+    {
+      "id": "P012",
+      "class_cn": "坐姿",
+      "name_cn": "单膝竖起・托腮",
+      "name_en": "Sitting, one knee up, cheek on hand",
+      "desc_en": "sitting on the floor with one knee raised and bent, her elbow resting on the raised knee and her cheek resting on that hand in a thoughtful pose, the other leg extended",
+      "views": {
+        "front": "std_P012_front.webp",
+        "diag": "std_P012_diag.webp",
+        "side": "std_P012_side.webp",
+        "above": "std_P012_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P013",
+      "class_cn": "坐姿",
+      "name_cn": "后撑・双腿离地",
+      "name_en": "Leaning back on hands, both legs lifted",
+      "desc_en": "sitting on the floor leaning back on both hands placed behind her, both legs lifted off the ground together, balancing on her seat",
+      "views": {
+        "front": "std_P013_front.webp",
+        "diag": "std_P013_diag.webp",
+        "side": "std_P013_side.webp",
+        "above": "std_P013_above.webp",
+        "below": "std_P013_below.webp"
+      }
+    },
+    {
+      "id": "P014",
+      "class_cn": "坐姿",
+      "name_cn": "单膝竖起・握脚踝",
+      "name_en": "Sitting, one knee up, holding ankle",
+      "desc_en": "sitting on the floor with one knee raised and bent, holding that leg's ankle with her hand, the other leg extended forward",
+      "views": {
+        "front": null,
+        "diag": "std_P014_diag.webp",
+        "side": "std_P014_side.webp",
+        "above": "std_P014_above.webp",
+        "below": "std_P014_below.webp"
+      }
+    },
+    {
+      "id": "P015",
+      "class_cn": "站立",
+      "name_cn": "站立・单手叉腰",
+      "name_en": "Standing contrapposto, hand on hip",
+      "desc_en": "standing in a relaxed contrapposto pose with her weight on one leg, one hand resting on her hip, the other arm hanging relaxed",
+      "views": {
+        "front": "std_P015_front.webp",
+        "diag": "std_P015_diag.webp",
+        "side": "std_P015_side.webp",
+        "above": null,
+        "below": "std_P015_below.webp"
+      }
+    },
+    {
+      "id": "P016",
+      "class_cn": "站立",
+      "name_cn": "站立・双手撩发",
+      "name_en": "Standing, both hands lifting hair",
+      "desc_en": "standing with both hands raised to her head, fingers running through her hair and lifting it up",
+      "views": {
+        "front": "std_P016_front.webp",
+        "diag": "std_P016_diag.webp",
+        "side": "std_P016_side.webp",
+        "above": "std_P016_above.webp",
+        "below": "std_P016_below.webp"
+      }
+    },
+    {
+      "id": "P017",
+      "class_cn": "站立",
+      "name_cn": "站立・回眸",
+      "name_en": "Standing, looking back over shoulder",
+      "desc_en": "standing with her body turned mostly away from the camera, looking back over her shoulder toward the camera",
+      "views": {
+        "front": "std_P017_front.webp",
+        "diag": "std_P017_diag.webp",
+        "side": "std_P017_side.webp",
+        "above": "std_P017_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P018",
+      "class_cn": "站立",
+      "name_cn": "站立・双手叉腰",
+      "name_en": "Standing, both hands on hips",
+      "desc_en": "standing straight facing forward with both hands placed firmly on her hips, elbows out, legs straight and slightly apart",
+      "views": {
+        "front": "std_P018_front.webp",
+        "diag": "std_P018_diag.webp",
+        "side": "std_P018_side.webp",
+        "above": "std_P018_above.webp",
+        "below": "std_P018_below.webp"
+      }
+    },
+    {
+      "id": "P019",
+      "class_cn": "站立",
+      "name_cn": "站立・双臂上伸",
+      "name_en": "Standing, arms stretched overhead",
+      "desc_en": "standing with both arms stretched straight up high overhead in a full-body stretch, legs straight",
+      "views": {
+        "front": "std_P019_front.webp",
+        "diag": "std_P019_diag.webp",
+        "side": "std_P019_side.webp",
+        "above": null,
+        "below": null
+      }
+    },
+    {
+      "id": "P020",
+      "class_cn": "站立",
+      "name_cn": "站立・单手扶后脑",
+      "name_en": "Standing, one hand behind head",
+      "desc_en": "standing with one hand resting on the back of her head, the other arm relaxed at her side",
+      "views": {
+        "front": "std_P020_front.webp",
+        "diag": "std_P020_diag.webp",
+        "side": "std_P020_side.webp",
+        "above": "std_P020_above.webp",
+        "below": "std_P020_below.webp"
+      }
+    },
+    {
+      "id": "P021",
+      "class_cn": "站立",
+      "name_cn": "站立・手扶颈侧与大腿",
+      "name_en": "Standing, hands at neck and thigh",
+      "desc_en": "standing with one hand resting at her neck and collarbone, the other hand resting flat on her thigh",
+      "views": {
+        "front": "std_P021_front.webp",
+        "diag": "std_P021_diag.webp",
+        "side": "std_P021_side.webp",
+        "above": "std_P021_above.webp",
+        "below": "std_P021_below.webp"
+      }
+    },
+    {
+      "id": "P022",
+      "class_cn": "站立",
+      "name_cn": "站立・双臂后展挺胸",
+      "name_en": "Standing, arms behind, chest out",
+      "desc_en": "standing with both arms pulled behind her back, chest pushed out proudly, legs straight",
+      "views": {
+        "front": "std_P022_front.webp",
+        "diag": "std_P022_diag.webp",
+        "side": "std_P022_side.webp",
+        "above": null,
+        "below": null
+      }
+    },
+    {
+      "id": "P024",
+      "class_cn": "站立",
+      "name_cn": "站立・单腿后抬",
+      "name_en": "Standing, one leg lifted behind",
+      "desc_en": "standing balanced on one leg, the other leg lifted behind her with the knee bent and foot up",
+      "views": {
+        "front": "std_P024_front.webp",
+        "diag": "std_P024_diag.webp",
+        "side": "std_P024_side.webp",
+        "above": "std_P024_above.webp",
+        "below": "std_P024_below.webp"
+      }
+    },
+    {
+      "id": "P025",
+      "class_cn": "站立",
+      "name_cn": "站立・双腿分开叉腰",
+      "name_en": "Standing wide stance, hands on hips",
+      "desc_en": "standing in a wide stance with legs apart, both hands on her hips, confident posture",
+      "views": {
+        "front": "std_P025_front.webp",
+        "diag": "std_P025_diag.webp",
+        "side": "std_P025_side.webp",
+        "above": "std_P025_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P026",
+      "class_cn": "站立",
+      "name_cn": "站立・单臂上举扭腰",
+      "name_en": "Standing, one arm up, hip pushed out",
+      "desc_en": "standing with one arm raised up, her hip pushed out to one side in a playful pose",
+      "views": {
+        "front": "std_P026_front.webp",
+        "diag": "std_P026_diag.webp",
+        "side": "std_P026_side.webp",
+        "above": "std_P026_above.webp",
+        "below": "std_P026_below.webp"
+      }
+    },
+    {
+      "id": "P027",
+      "class_cn": "站立",
+      "name_cn": "站立・双手扶颈后",
+      "name_en": "Standing, both hands at nape",
+      "desc_en": "standing with both hands raised behind her head, resting on the nape of her neck, elbows out",
+      "views": {
+        "front": "std_P027_front.webp",
+        "diag": "std_P027_diag.webp",
+        "side": "std_P027_side.webp",
+        "above": "std_P027_above.webp",
+        "below": "std_P027_below.webp"
+      }
+    },
+    {
+      "id": "P029",
+      "class_cn": "站立",
+      "name_cn": "站立・长发飘扬",
+      "name_en": "Standing, hair flowing in the wind",
+      "desc_en": "standing gracefully with her long hair flowing and billowing in the wind, arms relaxed",
+      "views": {
+        "front": "std_P029_front.webp",
+        "diag": null,
+        "side": "std_P029_side.webp",
+        "above": "std_P029_above.webp",
+        "below": "std_P029_below.webp"
+      }
+    },
+    {
+      "id": "P030",
+      "class_cn": "站立",
+      "name_cn": "踮脚站立・双臂V字",
+      "name_en": "Standing on tiptoe, arms in V",
+      "desc_en": "standing on tiptoe with both arms raised diagonally upward in a V shape, legs straight",
+      "views": {
+        "front": "std_P030_front.webp",
+        "diag": "std_P030_diag.webp",
+        "side": "std_P030_side.webp",
+        "above": null,
+        "below": null
+      }
+    },
+    {
+      "id": "P031",
+      "class_cn": "跪姿",
+      "name_cn": "跪立・双手放大腿",
+      "name_en": "Kneeling upright, hands on thighs",
+      "desc_en": "kneeling upright on both knees on the floor, back straight, both hands resting flat on her thighs",
+      "views": {
+        "front": null,
+        "diag": "std_P031_diag.webp",
+        "side": "std_P031_side.webp",
+        "above": null,
+        "below": null
+      }
+    },
+    {
+      "id": "P032",
+      "class_cn": "跪姿",
+      "name_cn": "跪立・双手抱头",
+      "name_en": "Kneeling, hands behind head",
+      "desc_en": "kneeling upright on both knees, both hands clasped behind her head, elbows out",
+      "views": {
+        "front": "std_P032_front.webp",
+        "diag": "std_P032_diag.webp",
+        "side": "std_P032_side.webp",
+        "above": "std_P032_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P033",
+      "class_cn": "跪姿",
+      "name_cn": "单膝跪・手放膝上",
+      "name_en": "Half-kneeling, hand on knee",
+      "desc_en": "in a half-kneeling pose with one knee on the floor and the other foot planted flat in front with knee bent, one hand resting on her front knee",
+      "views": {
+        "front": "std_P033_front.webp",
+        "diag": "std_P033_diag.webp",
+        "side": "std_P033_side.webp",
+        "above": null,
+        "below": null
+      }
+    },
+    {
+      "id": "P034",
+      "class_cn": "跪姿",
+      "name_cn": "跪立・上身后仰",
+      "name_en": "Kneeling, upper body arched back",
+      "desc_en": "kneeling on both knees, arching her upper body backward in a deep backbend, arms hanging relaxed",
+      "views": {
+        "front": null,
+        "diag": "std_P034_diag.webp",
+        "side": null,
+        "above": null,
+        "below": null
+      }
+    },
+    {
+      "id": "P035",
+      "class_cn": "跪姿",
+      "name_cn": "跪立・双臂上伸",
+      "name_en": "Kneeling, arms stretched up",
+      "desc_en": "kneeling on both knees with both arms stretched straight upward toward the ceiling",
+      "views": {
+        "front": "std_P035_front.webp",
+        "diag": "std_P035_diag.webp",
+        "side": "std_P035_side.webp",
+        "above": null,
+        "below": null
+      }
+    },
+    {
+      "id": "P036",
+      "class_cn": "跪姿",
+      "name_cn": "跪立・一手触发一手叉腰",
+      "name_en": "Kneeling, one hand in hair, one on hip",
+      "desc_en": "kneeling on both knees, one hand raised touching her hair, the other hand resting on her hip",
+      "views": {
+        "front": "std_P036_front.webp",
+        "diag": "std_P036_diag.webp",
+        "side": "std_P036_side.webp",
+        "above": "std_P036_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P037",
+      "class_cn": "跪姿",
+      "name_cn": "单膝跪・仰望",
+      "name_en": "Half-kneeling, looking up",
+      "desc_en": "in a half-kneeling pose with one knee on the floor and the other foot planted in front, face turned looking upward",
+      "views": {
+        "front": "std_P037_front.webp",
+        "diag": "std_P037_diag.webp",
+        "side": "std_P037_side.webp",
+        "above": "std_P037_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P038",
+      "class_cn": "跪姿",
+      "name_cn": "跪立・侧倾手撑地",
+      "name_en": "Kneeling leaning sideways, hand on floor",
+      "desc_en": "kneeling on both knees leaning over sideways, one hand placed flat on the floor beside her for support",
+      "views": {
+        "front": null,
+        "diag": null,
+        "side": null,
+        "above": null,
+        "below": null
+      }
+    },
+    {
+      "id": "P039",
+      "class_cn": "跪姿",
+      "name_cn": "跪立・叉腰后仰",
+      "name_en": "Kneeling, hands on hips, back arched",
+      "desc_en": "kneeling on both knees with both hands on her hips, arching her back, chest out",
+      "views": {
+        "front": "std_P039_front.webp",
+        "diag": "std_P039_diag.webp",
+        "side": "std_P039_side.webp",
+        "above": "std_P039_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P040",
+      "class_cn": "跪姿",
+      "name_cn": "跪立・扭腰单臂上举",
+      "name_en": "Kneeling, hips swayed, one arm raised",
+      "desc_en": "kneeling on both knees with her hips swayed to one side, one arm raised up in the air",
+      "views": {
+        "front": "std_P040_front.webp",
+        "diag": "std_P040_diag.webp",
+        "side": "std_P040_side.webp",
+        "above": null,
+        "below": null
+      }
+    },
+    {
+      "id": "P041",
+      "class_cn": "侧坐・少女坐",
+      "name_cn": "少女坐・双手放大腿",
+      "name_en": "W-sit, hands on thighs",
+      "desc_en": "sitting on the floor in a W-sit with her legs folded out to both sides of her hips, back straight, both hands resting on her thighs",
+      "views": {
+        "front": "std_P041_front.webp",
+        "diag": "std_P041_diag.webp",
+        "side": "std_P041_side.webp",
+        "above": "std_P041_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P042",
+      "class_cn": "侧坐・少女坐",
+      "name_cn": "少女坐・双手前撑",
+      "name_en": "W-sit, hands on floor in front",
+      "desc_en": "sitting on the floor in a W-sit with legs folded to both sides, leaning slightly forward with both hands placed on the floor in front of her",
+      "views": {
+        "front": "std_P042_front.webp",
+        "diag": "std_P042_diag.webp",
+        "side": "std_P042_side.webp",
+        "above": "std_P042_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P043",
+      "class_cn": "侧坐・少女坐",
+      "name_cn": "少女坐・双手抱头",
+      "name_en": "W-sit, hands behind head",
+      "desc_en": "sitting on the floor in a W-sit with legs folded to both sides, both hands clasped behind her head",
+      "views": {
+        "front": "std_P043_front.webp",
+        "diag": null,
+        "side": null,
+        "above": null,
+        "below": "std_P043_below.webp"
+      }
+    },
+    {
+      "id": "P044",
+      "class_cn": "侧坐・少女坐",
+      "name_cn": "少女坐・双手后撑",
+      "name_en": "W-sit, hands on floor behind",
+      "desc_en": "sitting on the floor in a W-sit with legs folded to both sides, leaning back slightly with both hands placed on the floor behind her",
+      "views": {
+        "front": "std_P044_front.webp",
+        "diag": "std_P044_diag.webp",
+        "side": "std_P044_side.webp",
+        "above": null,
+        "below": "std_P044_below.webp"
+      }
+    },
+    {
+      "id": "P045",
+      "class_cn": "侧坐・少女坐",
+      "name_cn": "侧坐・双腿右流",
+      "name_en": "Side sit, legs swept right",
+      "desc_en": "sitting on the floor with both legs swept together to her right side in a side-saddle sit, torso upright and straight",
+      "views": {
+        "front": "std_P045_front.webp",
+        "diag": "std_P045_diag.webp",
+        "side": "std_P045_side.webp",
+        "above": "std_P045_above.webp",
+        "below": "std_P045_below.webp"
+      }
+    },
+    {
+      "id": "P046",
+      "class_cn": "侧坐・少女坐",
+      "name_cn": "侧坐・手贴脸颊",
+      "name_en": "Side sit, hand on cheek",
+      "desc_en": "sitting on the floor with both legs swept together to one side, one hand raised with fingers resting gently against her cheek",
+      "views": {
+        "front": "std_P046_front.webp",
+        "diag": "std_P046_diag.webp",
+        "side": "std_P046_side.webp",
+        "above": "std_P046_above.webp",
+        "below": "std_P046_below.webp"
+      }
+    },
+    {
+      "id": "P047",
+      "class_cn": "侧坐・少女坐",
+      "name_cn": "侧坐・单臂上伸",
+      "name_en": "Side sit, one arm stretched up",
+      "desc_en": "sitting on the floor with both legs swept together to one side, one arm stretched straight upward",
+      "views": {
+        "front": "std_P047_front.webp",
+        "diag": "std_P047_diag.webp",
+        "side": "std_P047_side.webp",
+        "above": "std_P047_above.webp",
+        "below": "std_P047_below.webp"
+      }
+    },
+    {
+      "id": "P048",
+      "class_cn": "侧坐・少女坐",
+      "name_cn": "少女坐・手扶颈侧",
+      "name_en": "W-sit, hand at neck",
+      "desc_en": "sitting on the floor in a W-sit with legs folded to both sides, one hand resting at her neck and collarbone",
+      "views": {
+        "front": "std_P048_front.webp",
+        "diag": "std_P048_diag.webp",
+        "side": "std_P048_side.webp",
+        "above": "std_P048_above.webp",
+        "below": "std_P048_below.webp"
+      }
+    },
+    {
+      "id": "P049",
+      "class_cn": "躺姿",
+      "name_cn": "仰卧・双臂过头",
+      "name_en": "Lying on back, arms overhead",
+      "desc_en": "lying flat on her back on the floor with both arms extended above her head resting on the floor, legs straight and together",
+      "views": {
+        "front": "std_P049_front.webp",
+        "diag": "std_P049_diag.webp",
+        "side": "std_P049_side.webp",
+        "above": null,
+        "below": "std_P049_below.webp"
+      }
+    },
+    {
+      "id": "P050",
+      "class_cn": "躺姿",
+      "name_cn": "侧卧・托腮",
+      "name_en": "Lying on side, cheek on hand",
+      "desc_en": "lying on her side on the floor, propped up on her lower elbow with her cheek resting on that hand, legs extended straight together",
+      "views": {
+        "front": "std_P050_front.webp",
+        "diag": "std_P050_diag.webp",
+        "side": "std_P050_side.webp",
+        "above": "std_P050_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P051",
+      "class_cn": "躺姿",
+      "name_cn": "俯卧・双腿上踢",
+      "name_en": "Lying face down, legs kicked up",
+      "desc_en": "lying face down on her stomach on the floor, both legs bent upward behind her with feet kicked up in the air, chin resting on her hands",
+      "views": {
+        "front": null,
+        "diag": "std_P051_diag.webp",
+        "side": null,
+        "above": "std_P051_above.webp",
+        "below": "std_P051_below.webp"
+      }
+    },
+    {
+      "id": "P052",
+      "class_cn": "躺姿",
+      "name_cn": "仰卧・单膝竖起",
+      "name_en": "Lying on back, one knee raised",
+      "desc_en": "lying on her back on the floor with one knee raised and bent with foot flat on the floor, the other leg extended straight, arms resting beside her",
+      "views": {
+        "front": null,
+        "diag": null,
+        "side": null,
+        "above": null,
+        "below": null
+      }
+    },
+    {
+      "id": "P053",
+      "class_cn": "躺姿",
+      "name_cn": "侧卧・腰部曲线",
+      "name_en": "Lying on side, waist curved",
+      "desc_en": "lying on her side on the floor, her waist curving in an S line, legs extended together",
+      "views": {
+        "front": "std_P053_front.webp",
+        "diag": "std_P053_diag.webp",
+        "side": "std_P053_side.webp",
+        "above": "std_P053_above.webp",
+        "below": "std_P053_below.webp"
+      }
+    },
+    {
+      "id": "P054",
+      "class_cn": "躺姿",
+      "name_cn": "仰卧・双腿竖直上举",
+      "name_en": "Lying on back, both legs straight up",
+      "desc_en": "lying flat on her back on the floor with both legs raised straight up toward the ceiling together, arms resting beside her body",
+      "views": {
+        "front": "std_P054_front.webp",
+        "diag": "std_P054_diag.webp",
+        "side": "std_P054_side.webp",
+        "above": "std_P054_above.webp",
+        "below": "std_P054_below.webp"
+      }
+    },
+    {
+      "id": "P055",
+      "class_cn": "躺姿",
+      "name_cn": "侧卧・单臂过头",
+      "name_en": "Lying on side, one arm overhead",
+      "desc_en": "lying on her side on the floor with one arm extended above her head resting on the floor, legs extended together",
+      "views": {
+        "front": "std_P055_front.webp",
+        "diag": "std_P055_diag.webp",
+        "side": "std_P055_side.webp",
+        "above": "std_P055_above.webp",
+        "below": "std_P055_below.webp"
+      }
+    },
+    {
+      "id": "P056",
+      "class_cn": "躺姿",
+      "name_cn": "俯卧・臂枕",
+      "name_en": "Lying face down, head on folded arms",
+      "desc_en": "lying face down on her stomach on the floor, her head resting on her folded arms used as a pillow, legs extended straight",
+      "views": {
+        "front": "std_P056_front.webp",
+        "diag": "std_P056_diag.webp",
+        "side": "std_P056_side.webp",
+        "above": "std_P056_above.webp",
+        "below": "std_P056_below.webp"
+      }
+    },
+    {
+      "id": "P058",
+      "class_cn": "蹲姿",
+      "name_cn": "深蹲・手放膝上",
+      "name_en": "Squatting, hands on knees",
+      "desc_en": "squatting low with both feet flat on the floor, both hands resting on her knees",
+      "views": {
+        "front": "std_P058_front.webp",
+        "diag": "std_P058_diag.webp",
+        "side": "std_P058_side.webp",
+        "above": "std_P058_above.webp",
+        "below": "std_P058_below.webp"
+      }
+    },
+    {
+      "id": "P059",
+      "class_cn": "蹲姿",
+      "name_cn": "深蹲・单手撑地",
+      "name_en": "Squatting, one hand on floor",
+      "desc_en": "squatting low, one hand placed flat on the floor beside her for support, the other hand resting on her knee",
+      "views": {
+        "front": "std_P059_front.webp",
+        "diag": "std_P059_diag.webp",
+        "side": "std_P059_side.webp",
+        "above": "std_P059_above.webp",
+        "below": "std_P059_below.webp"
+      }
+    },
+    {
+      "id": "P060",
+      "class_cn": "蹲姿",
+      "name_cn": "深蹲・托腮",
+      "name_en": "Squatting, cheek on hand",
+      "desc_en": "squatting low with her elbow resting on her knee and her cheek resting on that hand",
+      "views": {
+        "front": "std_P060_front.webp",
+        "diag": "std_P060_diag.webp",
+        "side": "std_P060_side.webp",
+        "above": "std_P060_above.webp",
+        "below": "std_P060_below.webp"
+      }
+    },
+    {
+      "id": "P061",
+      "class_cn": "蹲姿",
+      "name_cn": "深蹲・手触发",
+      "name_en": "Squatting, hand in hair",
+      "desc_en": "squatting low, one hand raised touching her hair, the other hand resting on her knee",
+      "views": {
+        "front": "std_P061_front.webp",
+        "diag": "std_P061_diag.webp",
+        "side": "std_P061_side.webp",
+        "above": "std_P061_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P062",
+      "class_cn": "蹲姿",
+      "name_cn": "深蹲踮脚・双手撑地",
+      "name_en": "Deep squat on tiptoe, both hands on floor",
+      "desc_en": "in a deep squat up on the balls of her feet, both hands placed flat on the floor in front of her",
+      "views": {
+        "front": "std_P062_front.webp",
+        "diag": "std_P062_diag.webp",
+        "side": "std_P062_side.webp",
+        "above": "std_P062_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P063",
+      "class_cn": "蹲姿",
+      "name_cn": "深蹲・回头",
+      "name_en": "Squatting, looking back",
+      "desc_en": "squatting low, her upper body turned to look back over her shoulder",
+      "views": {
+        "front": "std_P063_front.webp",
+        "diag": "std_P063_diag.webp",
+        "side": "std_P063_side.webp",
+        "above": null,
+        "below": "std_P063_below.webp"
+      }
+    },
+    {
+      "id": "P064",
+      "class_cn": "前倾",
+      "name_cn": "前倾・手放膝上",
+      "name_en": "Bent forward, hands on knees",
+      "desc_en": "standing bent forward at the waist, both hands resting on her knees, back nearly horizontal",
+      "views": {
+        "front": "std_P064_front.webp",
+        "diag": "std_P064_diag.webp",
+        "side": "std_P064_side.webp",
+        "above": "std_P064_above.webp",
+        "below": "std_P064_below.webp"
+      }
+    },
+    {
+      "id": "P065",
+      "class_cn": "前倾",
+      "name_cn": "前倾・手摸小腿",
+      "name_en": "Bent forward deeply, hands touching shins",
+      "desc_en": "standing bent forward deeply at the waist, both hands reaching down touching her shins",
+      "views": {
+        "front": "std_P065_front.webp",
+        "diag": "std_P065_diag.webp",
+        "side": "std_P065_side.webp",
+        "above": "std_P065_above.webp",
+        "below": "std_P065_below.webp"
+      }
+    },
+    {
+      "id": "P066",
+      "class_cn": "前倾",
+      "name_cn": "前倾・单手叉腰仰望",
+      "name_en": "Bent forward, one hand on hip, looking up",
+      "desc_en": "standing bent forward at the waist with one hand on her hip, her face turned looking upward",
+      "views": {
+        "front": "std_P066_front.webp",
+        "diag": "std_P066_diag.webp",
+        "side": "std_P066_side.webp",
+        "above": "std_P066_above.webp",
+        "below": "std_P066_below.webp"
+      }
+    },
+    {
+      "id": "P067",
+      "class_cn": "前倾",
+      "name_cn": "前倾・手放大腿挺臀",
+      "name_en": "Bent forward, hands on thighs, hips back",
+      "desc_en": "standing bent forward at the waist with both hands resting on her thighs, her hips pushed back",
+      "views": {
+        "front": "std_P067_front.webp",
+        "diag": "std_P067_diag.webp",
+        "side": "std_P067_side.webp",
+        "above": "std_P067_above.webp",
+        "below": "std_P067_below.webp"
+      }
+    },
+    {
+      "id": "P068",
+      "class_cn": "前倾",
+      "name_cn": "前倾・双臂垂落",
+      "name_en": "Bent forward, arms hanging limp",
+      "desc_en": "standing bent forward at the waist, both arms hanging down limp and relaxed toward the floor",
+      "views": {
+        "front": "std_P068_front.webp",
+        "diag": "std_P068_diag.webp",
+        "side": "std_P068_side.webp",
+        "above": null,
+        "below": "std_P068_below.webp"
+      }
+    },
+    {
+      "id": "P069",
+      "class_cn": "前倾",
+      "name_cn": "前倾・单腿后抬",
+      "name_en": "Bent forward, one leg lifted behind",
+      "desc_en": "standing bent forward at the waist, balancing on one leg with the other leg lifted behind her",
+      "views": {
+        "front": "std_P069_front.webp",
+        "diag": "std_P069_diag.webp",
+        "side": "std_P069_side.webp",
+        "above": "std_P069_above.webp",
+        "below": "std_P069_below.webp"
+      }
+    },
+    {
+      "id": "P070",
+      "class_cn": "后仰",
+      "name_cn": "站立后仰反弓",
+      "name_en": "Standing, arched backward",
+      "desc_en": "standing with her upper body arched strongly backward, head tilted back",
+      "views": {
+        "front": null,
+        "diag": null,
+        "side": "std_P070_side.webp",
+        "above": null,
+        "below": "std_P070_below.webp"
+      }
+    },
+    {
+      "id": "P072",
+      "class_cn": "后仰",
+      "name_cn": "后仰・双臂上举反弓",
+      "name_en": "Arched back, both arms raised",
+      "desc_en": "standing with both arms raised up while arching her whole body backward, head tilted back",
+      "views": {
+        "front": null,
+        "diag": null,
+        "side": "std_P072_side.webp",
+        "above": null,
+        "below": "std_P072_below.webp"
+      }
+    },
+    {
+      "id": "P073",
+      "class_cn": "扭转",
+      "name_cn": "站立扭转・双臂展开",
+      "name_en": "Standing twist, arms spread wide",
+      "desc_en": "standing with her upper body twisted to the side, both arms spread wide open",
+      "views": {
+        "front": "std_P073_front.webp",
+        "diag": "std_P073_diag.webp",
+        "side": null,
+        "above": null,
+        "below": "std_P073_below.webp"
+      }
+    },
+    {
+      "id": "P074",
+      "class_cn": "扭转",
+      "name_cn": "跪立扭转・回头",
+      "name_en": "Kneeling twist, looking back",
+      "desc_en": "kneeling on both knees with her upper body twisted, looking back over her shoulder",
+      "views": {
+        "front": "std_P074_front.webp",
+        "diag": "std_P074_diag.webp",
+        "side": "std_P074_side.webp",
+        "above": "std_P074_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "P075",
+      "class_cn": "扭转",
+      "name_cn": "坐姿・上身扭转",
+      "name_en": "Sitting, upper body twisted",
+      "desc_en": "sitting on the floor with legs extended forward, her upper body twisted to the side, one hand placed on the floor behind her for support",
+      "views": {
+        "front": "std_P075_front.webp",
+        "diag": "std_P075_diag.webp",
+        "side": "std_P075_side.webp",
+        "above": "std_P075_above.webp",
+        "below": "std_P075_below.webp"
+      }
+    },
+    {
+      "id": "U001",
+      "class_cn": "可爱系",
+      "name_cn": "胸前双手比心",
+      "name_en": "Both hands heart at chest",
+      "desc_en": "both hands forming a heart shape in front of her chest",
+      "views": {
+        "front": "upper_U001_front.webp",
+        "diag": "upper_U001_diag.webp",
+        "side": "upper_U001_side.webp",
+        "above": "upper_U001_above.webp",
+        "below": "upper_U001_below.webp"
+      }
+    },
+    {
+      "id": "U002",
+      "class_cn": "可爱系",
+      "name_cn": "头顶双臂大爱心",
+      "name_en": "Overhead arms heart",
+      "desc_en": "both arms raised above her head, hands joined forming a large heart shape overhead",
+      "views": {
+        "front": "upper_U002_front.webp",
+        "diag": "upper_U002_diag.webp",
+        "side": "upper_U002_side.webp",
+        "above": null,
+        "below": "upper_U002_below.webp"
+      }
+    },
+    {
+      "id": "U003",
+      "class_cn": "可爱系",
+      "name_cn": "脸颊旁手指比心",
+      "name_en": "Finger heart by cheek",
+      "desc_en": "one hand beside her cheek making a small finger heart with thumb and index finger crossed",
+      "views": {
+        "front": "upper_U003_front.webp",
+        "diag": "upper_U003_diag.webp",
+        "side": "upper_U003_side.webp",
+        "above": "upper_U003_above.webp",
+        "below": "upper_U003_below.webp"
+      }
+    },
+    {
+      "id": "U004",
+      "class_cn": "可爱系",
+      "name_cn": "下巴下双剪刀手",
+      "name_en": "Double peace under chin",
+      "desc_en": "both hands raised beside her face making peace signs under her chin",
+      "views": {
+        "front": "upper_U004_front.webp",
+        "diag": "upper_U004_diag.webp",
+        "side": "upper_U004_side.webp",
+        "above": "upper_U004_above.webp",
+        "below": "upper_U004_below.webp"
+      }
+    },
+    {
+      "id": "U005",
+      "class_cn": "可爱系",
+      "name_cn": "手背剪刀手",
+      "name_en": "Peace sign, back of hand",
+      "desc_en": "one hand raised beside her face making a peace sign with the back of the hand facing forward",
+      "views": {
+        "front": "upper_U005_front.webp",
+        "diag": "upper_U005_diag.webp",
+        "side": "upper_U005_side.webp",
+        "above": "upper_U005_above.webp",
+        "below": "upper_U005_below.webp"
+      }
+    },
+    {
+      "id": "U006",
+      "class_cn": "可爱系",
+      "name_cn": "拳头贴脸颊卖萌",
+      "name_en": "Fist against cheek",
+      "desc_en": "one fist held against her cheek, head tilted to one side",
+      "views": {
+        "front": "upper_U006_front.webp",
+        "diag": "upper_U006_diag.webp",
+        "side": "upper_U006_side.webp",
+        "above": "upper_U006_above.webp",
+        "below": "upper_U006_below.webp"
+      }
+    },
+    {
+      "id": "U007",
+      "class_cn": "可爱系",
+      "name_cn": "兔耳朵手势",
+      "name_en": "Rabbit ears pose",
+      "desc_en": "both hands raised beside her head with two fingers extended up like rabbit ears",
+      "views": {
+        "front": "upper_U007_front.webp",
+        "diag": "upper_U007_diag.webp",
+        "side": null,
+        "above": "upper_U007_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "U008",
+      "class_cn": "可爱系",
+      "name_cn": "招财猫猫爪",
+      "name_en": "Cat paw hands",
+      "desc_en": "both hands raised beside her face with fingers curled down like cat paws",
+      "views": {
+        "front": "upper_U008_front.webp",
+        "diag": "upper_U008_diag.webp",
+        "side": "upper_U008_side.webp",
+        "above": null,
+        "below": "upper_U008_below.webp"
+      }
+    },
+    {
+      "id": "U009",
+      "class_cn": "可爱系",
+      "name_cn": "双手张爪吓人",
+      "name_en": "Claw hands pose",
+      "desc_en": "both hands raised beside her head with fingers spread wide like claws",
+      "views": {
+        "front": "upper_U009_front.webp",
+        "diag": "upper_U009_diag.webp",
+        "side": "upper_U009_side.webp",
+        "above": null,
+        "below": "upper_U009_below.webp"
+      }
+    },
+    {
+      "id": "U010",
+      "class_cn": "可爱系",
+      "name_cn": "食指竖在唇前（嘘）",
+      "name_en": "Finger to lips (shh)",
+      "desc_en": "one index finger raised vertically in front of her chin, the other arm relaxed at her side",
+      "views": {
+        "front": "upper_U010_front.webp",
+        "diag": "upper_U010_diag.webp",
+        "side": "upper_U010_side.webp",
+        "above": "upper_U010_above.webp",
+        "below": "upper_U010_below.webp"
+      }
+    },
+    {
+      "id": "U011",
+      "class_cn": "可爱系",
+      "name_cn": "歪头手扶头侧",
+      "name_en": "Head tilt, hand at head",
+      "desc_en": "head tilted to one side, one hand touching the side of her head",
+      "views": {
+        "front": "upper_U011_front.webp",
+        "diag": "upper_U011_diag.webp",
+        "side": "upper_U011_side.webp",
+        "above": "upper_U011_above.webp",
+        "below": "upper_U011_below.webp"
+      }
+    },
+    {
+      "id": "U012",
+      "class_cn": "可爱系",
+      "name_cn": "伸手飞吻",
+      "name_en": "Blowing a kiss",
+      "desc_en": "one hand stretched toward the viewer with the palm facing up, the other hand relaxed",
+      "views": {
+        "front": "upper_U012_front.webp",
+        "diag": "upper_U012_diag.webp",
+        "side": "upper_U012_side.webp",
+        "above": "upper_U012_above.webp",
+        "below": "upper_U012_below.webp"
+      }
+    },
+    {
+      "id": "U013",
+      "class_cn": "可爱系",
+      "name_cn": "双手托下巴花朵手",
+      "name_en": "Chin on palms (flower)",
+      "desc_en": "chin resting on both open palms, elbows bent, hands cupping her face from below like a flower",
+      "views": {
+        "front": "upper_U013_front.webp",
+        "diag": "upper_U013_diag.webp",
+        "side": "upper_U013_side.webp",
+        "above": "upper_U013_above.webp",
+        "below": "upper_U013_below.webp"
+      }
+    },
+    {
+      "id": "U014",
+      "class_cn": "可爱系",
+      "name_cn": "食指戳脸颊",
+      "name_en": "Finger poking cheek",
+      "desc_en": "one index finger poking her own cheek, head tilted to one side",
+      "views": {
+        "front": "upper_U014_front.webp",
+        "diag": "upper_U014_diag.webp",
+        "side": "upper_U014_side.webp",
+        "above": "upper_U014_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "U015",
+      "class_cn": "可爱系",
+      "name_cn": "双手捂嘴",
+      "name_en": "Hands over mouth",
+      "desc_en": "both hands held up together in front of the lower half of her face",
+      "views": {
+        "front": "upper_U015_front.webp",
+        "diag": "upper_U015_diag.webp",
+        "side": "upper_U015_side.webp",
+        "above": "upper_U015_above.webp",
+        "below": "upper_U015_below.webp"
+      }
+    },
+    {
+      "id": "U016",
+      "class_cn": "可爱系",
+      "name_cn": "双手合十拜托",
+      "name_en": "Palms together pleading",
+      "desc_en": "both palms pressed together in front of her chest in a pleading gesture, head tilted",
+      "views": {
+        "front": "upper_U016_front.webp",
+        "diag": "upper_U016_diag.webp",
+        "side": "upper_U016_side.webp",
+        "above": "upper_U016_above.webp",
+        "below": "upper_U016_below.webp"
+      }
+    },
+    {
+      "id": "U017",
+      "class_cn": "可爱系",
+      "name_cn": "抱自己害羞",
+      "name_en": "Self-hug, shy",
+      "desc_en": "both arms wrapped around her own shoulders in a self-hug, head lowered slightly",
+      "views": {
+        "front": "upper_U017_front.webp",
+        "diag": "upper_U017_diag.webp",
+        "side": "upper_U017_side.webp",
+        "above": "upper_U017_above.webp",
+        "below": "upper_U017_below.webp"
+      }
+    },
+    {
+      "id": "U018",
+      "class_cn": "可爱系",
+      "name_cn": "手指取景框",
+      "name_en": "Finger frame",
+      "desc_en": "both hands raised in front of her face forming a rectangular frame with her fingers",
+      "views": {
+        "front": "upper_U018_front.webp",
+        "diag": "upper_U018_diag.webp",
+        "side": "upper_U018_side.webp",
+        "above": "upper_U018_above.webp",
+        "below": "upper_U018_below.webp"
+      }
+    },
+    {
+      "id": "U019",
+      "class_cn": "可爱系",
+      "name_cn": "手撩耳边发",
+      "name_en": "Hand at ear (hair tuck)",
+      "desc_en": "one hand raised to the side of her head at ear height, the other arm relaxed",
+      "views": {
+        "front": "upper_U019_front.webp",
+        "diag": "upper_U019_diag.webp",
+        "side": "upper_U019_side.webp",
+        "above": "upper_U019_above.webp",
+        "below": "upper_U019_below.webp"
+      }
+    },
+    {
+      "id": "U020",
+      "class_cn": "可爱系",
+      "name_cn": "双手捧脸颊",
+      "name_en": "Hands cupping cheeks",
+      "desc_en": "both hands cupping her cheeks from both sides",
+      "views": {
+        "front": "upper_U020_front.webp",
+        "diag": "upper_U020_diag.webp",
+        "side": "upper_U020_side.webp",
+        "above": "upper_U020_above.webp",
+        "below": "upper_U020_below.webp"
+      }
+    },
+    {
+      "id": "U021",
+      "class_cn": "可爱系",
+      "name_cn": "敬礼",
+      "name_en": "Salute",
+      "desc_en": "one hand raised flat to her forehead in a salute, the other arm at her side",
+      "views": {
+        "front": "upper_U021_front.webp",
+        "diag": "upper_U021_diag.webp",
+        "side": "upper_U021_side.webp",
+        "above": null,
+        "below": "upper_U021_below.webp"
+      }
+    },
+    {
+      "id": "U022",
+      "class_cn": "可爱系",
+      "name_cn": "手指镜头",
+      "name_en": "Pointing at camera",
+      "desc_en": "one arm extended forward pointing straight at the viewer with her index finger",
+      "views": {
+        "front": "upper_U022_front.webp",
+        "diag": "upper_U022_diag.webp",
+        "side": "upper_U022_side.webp",
+        "above": "upper_U022_above.webp",
+        "below": "upper_U022_below.webp"
+      }
+    },
+    {
+      "id": "U023",
+      "class_cn": "可爱系",
+      "name_cn": "单手遮脸伸懒腰",
+      "name_en": "Hand at face, arm out",
+      "desc_en": "one hand raised in front of her face, the other arm stretched out to the side",
+      "views": {
+        "front": "upper_U023_front.webp",
+        "diag": "upper_U023_diag.webp",
+        "side": "upper_U023_side.webp",
+        "above": "upper_U023_above.webp",
+        "below": "upper_U023_below.webp"
+      }
+    },
+    {
+      "id": "U024",
+      "class_cn": "可爱系",
+      "name_cn": "半心贴脸・单手抚胸",
+      "name_en": "Half-heart + hand on chest",
+      "desc_en": "one hand making a half-heart shape beside her cheek, the other hand placed flat on her chest",
+      "views": {
+        "front": "upper_U024_front.webp",
+        "diag": "upper_U024_diag.webp",
+        "side": "upper_U024_side.webp",
+        "above": "upper_U024_above.webp",
+        "below": null
+      }
+    },
+    {
+      "id": "U025",
+      "class_cn": "可爱系",
+      "name_cn": "指缝偷看",
+      "name_en": "Peeking through fingers",
+      "desc_en": "both hands held up in front of her face with fingers spread, peeking through the gaps",
+      "views": {
+        "front": "upper_U025_front.webp",
+        "diag": "upper_U025_diag.webp",
+        "side": null,
+        "above": "upper_U025_above.webp",
+        "below": "upper_U025_below.webp"
+      }
+    },
+    {
+      "id": "U035",
+      "class_cn": "上半身手势",
+      "name_cn": "双手平放锁骨",
+      "name_en": "Hands flat on collarbones",
+      "desc_en": "both hands placed flat on her collarbones, shoulders raised slightly",
+      "views": {
+        "front": "upper_U035_front.webp",
+        "diag": "upper_U035_diag.webp",
+        "side": null,
+        "above": "upper_U035_above.webp",
+        "below": "upper_U035_below.webp"
+      }
+    },
+    {
+      "id": "U040",
+      "class_cn": "上半身手势",
+      "name_cn": "单肘支膝托腮",
+      "name_en": "Elbow on knee, chin on hand",
+      "desc_en": "one elbow propped on her raised knee, chin resting on that hand",
+      "views": {
+        "front": "upper_U040_front.webp",
+        "diag": "upper_U040_diag.webp",
+        "side": null,
+        "above": "upper_U040_above.webp",
+        "below": "upper_U040_below.webp"
+      }
+    }
+  ]
+}

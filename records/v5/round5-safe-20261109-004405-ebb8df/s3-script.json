@@ -1,0 +1,86 @@
+[
+ {
+  "cmd": "start",
+  "brief": "做一张猫的海报，标题写着「不要停」，不要出现任何水印；参考可以多张互补，不要求一张照片把所有细节都拍全；不要把它记成长期口味",
+  "caps": "",
+  "host": "Claude Opus 5.5（脚本化模拟；用户为模拟）"
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "draft": {
+    "model": "generic",
+    "prompt": "一只橘猫坐在窗台上，左侧窗光，暖棕和奶白色调，主体居中，标题文字「不要停」",
+    "decisions": [
+     {
+      "aspect": "光",
+      "what": "左侧窗光",
+      "source": "hex",
+      "why": "测试用：光的决定"
+     },
+     {
+      "aspect": "色调",
+      "what": "暖棕和奶白",
+      "source": "hex",
+      "why": "测试用：色的决定"
+     },
+     {
+      "aspect": "构图",
+      "what": "主体居中",
+      "source": "hex",
+      "why": "测试用：构图决定"
+     }
+    ]
+   }
+  },
+  "expect_ok": false
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "brief": {
+    "classify": [
+     {
+      "aspect": "排除:把它记成长期口味",
+      "domain": "workflow",
+      "kind": "memory",
+      "why": "记忆范围，不是画面内容"
+     }
+    ]
+   },
+   "draft": {
+    "model": "generic",
+    "prompt": "一只橘猫坐在窗台上，左侧窗光，暖棕和奶白色调，主体居中，标题文字「不要停」",
+    "avoid": [
+     "水印"
+    ],
+    "decisions": [
+     {
+      "aspect": "光",
+      "what": "左侧窗光",
+      "source": "hex",
+      "why": "测试用：光的决定"
+     },
+     {
+      "aspect": "色调",
+      "what": "暖棕和奶白",
+      "source": "hex",
+      "why": "测试用：色的决定"
+     },
+     {
+      "aspect": "构图",
+      "what": "主体居中",
+      "source": "hex",
+      "why": "测试用：构图决定"
+     }
+    ],
+    "notes": [
+     {
+      "kind": "reference_usage",
+      "text": "参考图多张互补，单独附上"
+     }
+    ]
+   }
+  }
+ }
+]

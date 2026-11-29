@@ -1,0 +1,1 @@
+s2-script.json 第 2 步是脚本写错（memory_scope 的原话不在这一轮 user 里），被 HEX 正确拒收；s2.jsonl 是那次未完成运行的原样记录，保留不动。改正后的脚本和记录是 s2b-script.json / s2b.jsonl。

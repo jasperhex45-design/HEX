@@ -1,0 +1,65 @@
+[
+ {
+  "id": 4,
+  "version": "1.0.0a4",
+  "got_ok": false,
+  "got_errors": [
+   "draft.model：flux/generic/gpt-image/midjourney/nano-banana/qwen-image/sdxl/seedream（不知道用户用什么就写 generic）"
+  ],
+  "got_retry": {
+   "keep": [
+    "brief",
+    "say",
+    "user"
+   ],
+   "fix": [
+    "draft"
+   ],
+   "brief_set_ok": [
+    0,
+    1,
+    2
+   ],
+   "brief_set_fix": []
+  },
+  "real_errors": [
+   "draft.model：flux/generic/gpt-image/midjourney/nano-banana/qwen-image/sdxl/seedream（不知道用户用什么就写 generic）"
+  ],
+  "errors_identical_to_real": true,
+  "retry_identical_to_real": true
+ },
+ {
+  "id": 5,
+  "version": "1.0.0a4",
+  "got_ok": false,
+  "got_errors": [
+   "draft.model_why：推荐这个模型的一句理由（来自需求本身，如“要在画面里写中文标题”）",
+   "硬要求「把它记成长期口味」（原话：不要把它记成长期口味）没有出现在最终提示词里；如果换了语言或写法，在对应的 source=user 决定里用 at 写出它在最终提示词里的原文片段",
+   "硬要求「求一张照片把所有细节都拍」（原话：不要求一张照片把所有细节都拍）没有出现在最终提示词里；如果换了语言或写法，在对应的 source=user 决定里用 at 写出它在最终提示词里的原文片段"
+  ],
+  "got_retry": {
+   "keep": [
+    "brief",
+    "say",
+    "user"
+   ],
+   "fix": [
+    "draft",
+    "turn"
+   ],
+   "brief_set_ok": [
+    0,
+    1,
+    2
+   ],
+   "brief_set_fix": []
+  },
+  "real_errors": [
+   "draft.model_why：推荐这个模型的一句理由（来自需求本身，如“要在画面里写中文标题”）",
+   "硬要求「把它记成长期口味」（原话：不要把它记成长期口味）没有出现在最终提示词里；如果换了语言或写法，在对应的 source=user 决定里用 at 写出它在最终提示词里的原文片段",
+   "硬要求「求一张照片把所有细节都拍」（原话：不要求一张照片把所有细节都拍）没有出现在最终提示词里；如果换了语言或写法，在对应的 source=user 决定里用 at 写出它在最终提示词里的原文片段"
+  ],
+  "errors_identical_to_real": true,
+  "retry_identical_to_real": true
+ }
+]

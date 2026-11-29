@@ -1,0 +1,147 @@
+name: Build HEX macOS dev17 trial
+
+on:
+  push:
+    branches:
+      - build/macos-dev17
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: apple-silicon
+          - runner: macos-15-intel
+            arch: intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      HEX_NO_GEN: '1'
+      HEX_BACKENDS_SCAN: '0'
+      PYTHONUTF8: '1'
+    steps:
+      - name: Check out the verified private source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: b114e0fa6b49f599bcfb14845b5898fffc553c5c
+          persist-credentials: false
+      - name: Check out the preserved compiled-trial license
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: .build-config
+          sparse-checkout: |
+            packaging
+            tools/release_smoke.py
+            tools/gate_smoke.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Install build and test tools
+        run: python -m pip install 'Nuitka==4.3.5' ordered-set zstandard pytest Pillow
+      - name: Run automated tests
+        run: HEX_HOME="$RUNNER_TEMP/hex-test-data" python -m pytest -q -p no:cacheprovider --basetemp="$RUNNER_TEMP/hex-pytest"
+      - name: Compile HEX
+        run: |
+          printf 'from hexagent.cli import main\nif __name__ == "__main__":\n    raise SystemExit(main())\n' > "$RUNNER_TEMP/hex_entry.py"
+          PYTHONPATH="$GITHUB_WORKSPACE" python -m nuitka --mode=standalone --jobs=2 --output-dir=build --output-filename=HEX --include-package=hexagent --include-package=PIL --include-data-files="$GITHUB_WORKSPACE/hexagent/SKILL.md=hexagent/SKILL.md" --include-data-files="$GITHUB_WORKSPACE/hexagent/GUIDE.md=hexagent/GUIDE.md" --include-data-dir="$GITHUB_WORKSPACE/hexagent/knowledge=hexagent/knowledge" "$RUNNER_TEMP/hex_entry.py"
+      - name: Assemble and validate the compiled package
+        env:
+          HEX_MAC_ARCH: ${{ matrix.arch }}
+        run: |
+          set -eu
+          dest="$RUNNER_TEMP/HEX-macOS-$HEX_MAC_ARCH-dev17"
+          mkdir -p "$dest/third-party-licenses" release
+          cp -R build/hex_entry.dist/. "$dest/"
+          # Preserve the public dev8 compiled-package license byte for byte.
+          cp .build-config/packaging/trial-LICENSE.txt "$dest/LICENSE"
+          printf '%s  %s\n' 'c60db658a81914e680f6c7e0e5319a788e2f3268b4a668f17f86275000917b76' "$dest/LICENSE" | shasum -a 256 -c -
+          cp SKILL.md "$dest/SKILL.md"
+          curl -fsSL https://raw.githubusercontent.com/python/cpython/v3.12.10/LICENSE -o "$dest/third-party-licenses/Python-LICENSE.txt"
+          python - "$dest/third-party-licenses" <<'PY'
+          import importlib.metadata as metadata
+          from pathlib import Path
+          import shutil,sys
+          d=metadata.distribution('Nuitka')
+          files=[p for p in d.files if str(p).endswith(('LICENSE.txt','LICENSE-RUNTIME.txt','NOTICE.txt')) and '.dist-info/licenses/' in str(p)]
+          assert len(files)==3, files
+          for item in files: shutil.copy2(d.locate_file(item),Path(sys.argv[1])/('Nuitka-'+Path(item).name))
+          pillow = metadata.distribution('Pillow')
+          licenses = [p for p in pillow.files if '.dist-info/licenses/' in str(p)]
+          assert licenses, 'Pillow third-party license missing'
+          for item in licenses:
+              relative = str(item).split('.dist-info/licenses/', 1)[1]
+              target = Path(sys.argv[1]) / 'Pillow' / relative
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(pillow.locate_file(item), target)
+          import ssl, urllib.request, hashlib
+          assert ssl.OPENSSL_VERSION.startswith('OpenSSL ') and ssl.OPENSSL_VERSION_INFO[0] >= 3
+          openssl_version = '.'.join(map(str, ssl.OPENSSL_VERSION_INFO[:3]))
+          openssl_url = f'https://raw.githubusercontent.com/openssl/openssl/openssl-{openssl_version}/LICENSE.txt'
+          openssl_license = urllib.request.urlopen(openssl_url, timeout=30).read()
+          (Path(sys.argv[1]) / 'OpenSSL-LICENSE.txt').write_bytes(openssl_license)
+          print('Bundled OpenSSL', ssl.OPENSSL_VERSION, openssl_url, hashlib.sha256(openssl_license).hexdigest())
+          PY
+          cat > "$dest/使用说明.txt" <<'TEXT'
+          HEX macOS dev17 编译试用版
+
+          需要已安装 Codex 命令行和支持 MCP 的宿主。解压后保持文件夹完整，并放在固定位置。
+          在终端进入本目录，先运行 codex mcp list 检查是否已有 HEX 服务；若已有，请不要覆盖。
+          没有现有 HEX 服务时，运行：
+          codex mcp add hex -- "$PWD/HEX" mcp
+          随后重新启动 Codex，并在新聊天中请求使用 HEX。数据默认保存在 ~/.hexagent。
+
+          此为未签名、未公证的编译试用版；macOS 可能阻止运行。发布前尚需在真实 Mac 与 Codex 中验收。
+          程序经编译但仍可能被逆向；SKILL.md 和 knowledge 是可读的运行资料。HEX 本身不是出图模型。
+          附带的 LICENSE 为 HEX 许可；第三方许可见 third-party-licenses。
+          TEXT
+          chmod +x "$dest/HEX"
+          if find "$dest" \( -name '*.py' -o -name '*.pyc' -o -name '*.pyo' \) -print -quit | grep -q .; then
+            echo 'ERROR: Python source or bytecode found in package'; exit 1
+          fi
+          "$dest/HEX" --version | grep -F '1.0.0a9.dev17'
+          python - "$dest/HEX" <<'PY'
+          import json,os,subprocess,sys,tempfile
+          with tempfile.TemporaryDirectory() as d:
+              env=os.environ.copy();env.update(HEX_HOME=d,HEX_NO_GEN='1',HEX_BACKENDS_SCAN='0',PYTHONPATH='')
+              msgs=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'mac-smoke','version':'1'}}},
+                    {'jsonrpc':'2.0','id':2,'method':'tools/list','params':{}},
+                    {'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'hex_guide','arguments':{}}},
+                    {'jsonrpc':'2.0','id':4,'method':'tools/call','params':{'name':'hex_start','arguments':{'brief':'做一张植物海报','host':'generic','caps':[]}}}]
+              p=subprocess.run([sys.argv[1],'mcp'],input='\n'.join(json.dumps(m,ensure_ascii=False) for m in msgs)+'\n',capture_output=True,text=True,encoding='utf8',env=env,cwd=d,timeout=45)
+              assert p.returncode==0, p.stderr
+              replies=[json.loads(s) for s in p.stdout.splitlines() if s.strip()]
+              assert len(replies)==4 and replies[0]['result']['serverInfo']['version']=='1.0.0a9.dev17'
+              assert len(replies[1]['result']['tools'])==6
+              assert all(not x['result'].get('isError') and x['result']['structuredContent'].get('ok') for x in replies[2:])
+              print('Compiled macOS MCP startup, guide and isolated session passed')
+          PY
+          tar -C "$RUNNER_TEMP" -czf "release/HEX-macOS-$HEX_MAC_ARCH-dev17.tar.gz" "HEX-macOS-$HEX_MAC_ARCH-dev17"
+          shasum -a 256 "release/HEX-macOS-$HEX_MAC_ARCH-dev17.tar.gz" > "release/HEX-macOS-$HEX_MAC_ARCH-dev17.sha256"
+      - name: Verify compiled user flows with synthetic input
+        run: |
+          python .build-config/tools/release_smoke.py --exe "$RUNNER_TEMP/HEX-macOS-${{ matrix.arch }}-dev17/HEX" --expected-version 1.0.0a9.dev17 --report "$RUNNER_TEMP/smoke/release-smoke.json"
+          python .build-config/tools/gate_smoke.py --exe "$RUNNER_TEMP/HEX-macOS-${{ matrix.arch }}-dev17/HEX" --expected-version 1.0.0a9.dev17 --report "$RUNNER_TEMP/smoke/gate-smoke.json"
+      - name: Save synthetic validation evidence privately
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: HEX-macOS-${{ matrix.arch }}-dev17-validation
+          path: ${{ runner.temp }}/smoke/*.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Save trial package privately
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: HEX-macOS-${{ matrix.arch }}-dev17
+          path: release/*
+          if-no-files-found: error
+          retention-days: 7

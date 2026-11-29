@@ -1,0 +1,102 @@
+{
+ "id": "seedream",
+ "label": "Seedream（即梦/豆包系）",
+ "aliases": [
+  "seedream",
+  "即梦",
+  "豆包",
+  "jimeng",
+  "doubao"
+ ],
+ "language": "zh",
+ "negative": "sentence",
+ "ratio": "sentence",
+ "text_in_image": "good",
+ "writing": [
+  "连贯中文描述；主体、光、镜头、画幅写清楚。",
+  "要出现在画面里的字用引号原样写出。",
+  "排除项写成一句「画面中不出现…」。",
+  "上画面的字保持简短，写清字的样式和位置；长段说明文字留给后期排版。"
+ ],
+ "note": "写法要点来自 facts 里列出的来源（status：official=官方文档/模型卡，secondary=第三方转述，unverified=未找到依据）；模型版本变化快，以平台当前说明为准。",
+ "facts": [
+  {
+   "field": "text_in_image",
+   "claim": "中英文字渲染强；要出现的字建议用双引号括起来（第三方转述 BytePlus ModelArk 提示词指南）",
+   "status": "secondary",
+   "source": "https://www.hedra.com/models/image/bytedance/seedream-45",
+   "checked": "2026-11-08"
+  },
+  {
+   "field": "ratio",
+   "claim": "托管接口的 aspect_ratio 选项：1:1、4:3、3:4、16:9、9:16、3:2、2:3、21:9（Cloudflare 托管 Seedream 4.0 的开发者文档）",
+   "status": "official",
+   "source": "https://developers.cloudflare.com/ai/models/bytedance/seedream-4.0/index.md",
+   "checked": "2026-11-08"
+  },
+  {
+   "field": "family",
+   "claim": "当前是 Seedream 5.0（Pro / Flash / Lite）；BytePlus 官方提示词指南正文本机读不到，以下来自第三方转述",
+   "status": "secondary",
+   "source": "https://replicate.com/blog/how-to-prompt-seedream-5",
+   "checked": "2026-11-10"
+  },
+  {
+   "field": "ratio",
+   "claim": "5.0 Pro 支持 1:16 到 16:1；也可以在提示词里写比例、形状或用途",
+   "status": "secondary",
+   "source": "https://runware.ai/docs/models/bytedance-seedream-5-0-pro/guides/prompting",
+   "checked": "2026-11-10"
+  },
+  {
+   "field": "text_in_image",
+   "claim": "短标题用双引号括起来通常能渲染对；长段小字、精确位置仍不可靠",
+   "status": "secondary",
+   "source": "https://blog.fal.ai/seedream-5-0-lite-prompting-guide",
+   "checked": "2026-11-10"
+  }
+ ],
+ "verification": "partial",
+ "ratio_param": true,
+ "craft": {
+  "structure": [
+   "中文自然语言，主体 + 动作 + 环境 + 风格，一两句讲清",
+   "要上画面的字放引号里"
+  ],
+  "length": "短到中等：信息准比字多重要",
+  "good_at": [
+   "中文文字和排版",
+   "海报、电商类成品感",
+   "高分辨率输出"
+  ],
+  "weak_at": [
+   "描述太散时会自行补很多元素",
+   "负面要求不稳定：尽量写成正面描述"
+  ],
+  "tips": [
+   "先写用途（“一张电商主图”“一张活动海报”），它会按这类成品的习惯组织画面",
+   "文字内容、字体气质、位置三样都写；多参考输入时在正文逐一绑定“参考图1只负责…/参考图2只负责…”"
+  ],
+  "anti_bias": [
+   "破除网红磨皮脸与广告塑料感：明写真实皮肤细微纹理、未完美整理的环境细节与真实阴影过渡，拒写高光泽完美皮肤。",
+   "破除随机补全背景与堆饰品：写清前/中/后三层谁在哪层、主体与背景的遮挡关系及留白区，禁止自行加多余花瓣/漂浮微粒。",
+   "画面字防嵌套粘连：严格用中文引号“”包裹必填原字，明确文字落点在真实物理承载平面。"
+  ],
+  "skeleton": "<一张什么用途的图>，<主体与动作>，<场景>，<光与色>，<构图与文字区>，文字“<内容>”位于<位置>。",
+  "design_to_prompt_template": {
+   "principle": "即梦/Seedream 5.0 设计转提示词 4 段结构：先用用途定成品规格，再把 HEX 设计决定按空间层次精准落字，严防模型自行乱补杂物与网红磨皮。",
+   "paragraphs": [
+    "① 用途与摄影/设计媒介定调 + 主体真实外貌（自然皮肤纹理/发丝）与服装面料细节",
+    "② 人物非正视朝向、具体动作相位与松弛自然微表情（破除居中摆拍）",
+    "③ 前/中/后三层空间布局、明确留白区 + 多图参考职责绑定（参考图1只负责…/参考图2只负责…）+ 引号内短标题与真实承载面",
+    "④ 实物主光方向、清透冷暖阴影层次与唯一强调色（末句可用正面描述锁住克制画质）"
+   ]
+  },
+  "status": "experience",
+  "note": "写法经验：来自通用使用经验，没有逐条核对官方文档；模型版本变化快，和平台当前说明不一致时以平台为准。"
+ },
+ "current": [
+  "Seedream 5.0（Pro / Flash / Lite），第三方资料",
+  "上画面的字用双引号，越短越稳"
+ ]
+}

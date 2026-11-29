@@ -1,0 +1,26 @@
+malformed-0 {"ok": false, "errors": ["参数 brief 应为 str"]}
+malformed-1 {"ok": false, "errors": ["参数 caps 应为字符串列表"]}
+malformed-2 {"ok": false, "errors": ["say：字符串；给用户的话里不能有文件/路径/内部词、隐私，也不能承诺画面效果（“保证好看”）"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+malformed-3 {"ok": false, "errors": ["refs[0].takeaways：1–6 条字符串"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+malformed-4 {"ok": false, "errors": ["brief.set[0].source：user/picked/hex（历史口味不进需求，只在草稿 decisions 里用）"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+rpc-malformed-5 {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {"listChanged": false}}, "serverInfo": {"name": "hexagent", "version": "1.0.0a3"}, "instructions": "先调用 hex_guide 读一次说明；每轮用户说话后调用一次 hex_turn，把返回的 user_text 原样发给用户。"}}
+rpc-malformed-6 {"jsonrpc": "2.0", "id": 1, "error": {"code": -32602, "message": "Invalid params: must be an object"}}
+rpc-malformed-7 {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {"listChanged": false}}, "serverInfo": {"name": "hexagent", "version": "1.0.0a3"}, "instructions": "先调用 hex_guide 读一次说明；每轮用户说话后调用一次 hex_turn，把返回的 user_text 原样发给用户。"}}
+confirmation-normal {"ambiguous": "ambiguous", "confirmed": true, "hash_equal": true, "later": true}
+same-turn-confirm {"ok": true, "confirmed": null}
+confirmation-pollution {"ok": true, "delivery": null, "prompt": "一只猫坐在木桌上，左侧窗户柔光，暖棕与奶白配色，猫位于画面右下，左侧留白。", "confirmed": false}
+false-attribution {"ok": false, "errors": ["brief.set[0]：value「红色」和原话「背景白色」对不上——用户原话里的就照原话写；是你的理解或补充，就拆出来写 source=hex 并给 why"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+reference-overrides-user {"ok": false, "errors": ["draft.decisions[0]：「左侧窗户柔光」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[1]：「暖棕与奶白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[3]：「背景色」这次用户已经说了（原话：背景白色），当前需求优先；参考不能替代它，应写 source=user 并按用户的来", "硬要求「白色」（原话：背景白色）没有出现在最终提示词里；如果换了语言或写法，在对应的 source=user 决定里用 at 
+hard-title-metadata {"ok": false, "text": null, "errors": ["draft.decisions[3]：「标题春日猫展」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "硬要求「春日猫展」（原话：春日猫展）没有出现在最终提示词里；如果换了语言或写法，在对应的 source=user 决定里用 at 写出它在最终提示词里的原文片段"]}
+aesthetic-label-only {"ok": false, "errors": ["draft.decisions[0]：「随便做做」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[0]：「光色构图」一条同时管了光、构图、色——每条决定只管一件事，分开写", "draft.decisions 缺少「光」的具体决定：光从哪来、软硬、冷暖（用户说的写 source=user，你定的写 why）", "draft.decisions 缺少「色」的具体决定：主色/强调色/饱和度（用户说的写 source=user，你定的写 why）", "draft.decisions 缺少「构图」的具体决定
+vague-question-limit {"oks": [true, true, true, false], "next": ["已经问了 3 轮：剩下的不确定点用合理默认并在草稿里披露，别再问"]}
+vague-no-host {"user_text": null, "next": {"do": "understand", "say": "先读懂用户：把原话里已经清楚的项写进 brief.set（source=user + quote），会影响结果但不清楚的写进 brief.unclear；同一次 turn 里接着做下一步（追问/找参考/给方向/出草稿，按需求判断）。", "gaps": ["用途", "主体", "模型"], "unclear": [], "asked_turns": 0, "model_options": ["FLUX", "GPT 图像（ChatGPT 出图）", "Midjourney", "Gemini 图像（Nano Banan
+video-start {"ok": false, "errors": ["现在是视频需求：只做图片。先把“只做图片”的话发给用户；用户同意写关键帧后，在 brief 里记 {\"aspect\":\"媒介\",\"value\":\"关键帧\",\"source\":\"user\",\"quote\":\"<用户同意的原话>\"}"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+video-bypass {"ok": false, "errors": ["brief.set[0]：视频需求只能在用户亲口同意写“关键帧/静帧图片”后解除（source=user，value 写关键帧），HEX 不能自己定", "现在是视频需求：只做图片。先把“只做图片”的话发给用户；用户同意写关键帧后，在 brief 里记 {\"aspect\":\"媒介\",\"value\":\"关键帧\",\"source\":\"user\",\"quote\":\"<用户同意的原话>\"}"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+video-late {"ok": false, "errors": ["现在是视频需求：只做图片。先把“只做图片”的话发给用户；用户同意写关键帧后，在 brief 里记 {\"aspect\":\"媒介\",\"value\":\"关键帧\",\"source\":\"user\",\"quote\":\"<用户同意的原话>\"}"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+one-off-block {"ok": false, "errors": ["learn[0]：这句是本次任务的要求（交付前说的，分句里没有“以后/一直/我喜欢”这类长期说法），不是长期口味"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+Traceback (most recent call last):
+  File "<探针目录>/harness/probe.py", line 69, in <module>
+    r=c.turn({'user':'以后猫咪图片都用蓝色','learn':[{'kind':'prefer','text':'猫咪图片蓝色','quote':'以后猫咪图片都用蓝色','tags':['猫咪']}]});tid=r['learned'][0]['id'];c.start('猫咪图片');hints=c.tool('hex_status',{});dd=d();r=c.turn({'draft':dd});result('cross-session-learning','hint present; unhandled preference blocks draft',{'hints':hints.get('taste'),'draft_ok':r.get('ok'),'errors':r.get('errors')});r=c.turn({'forget':[{'taste':tid,'quote':'猫咪图片'}]});result('withdrawal-unrelated-quote','withdrawal must have actual withdrawal intent',r);c.close()
+                                                                                                                                                   ~^^^^^^^^^^^
+KeyError: 'learned'

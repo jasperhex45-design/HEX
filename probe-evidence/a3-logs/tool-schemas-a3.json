@@ -1,0 +1,115 @@
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "tools": [
+      {
+        "name": "hex_start",
+        "description": "用用户第一句原话开一个 HEX 会话。caps 只写宿主真的具备的能力。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "brief": {
+              "type": "string",
+              "description": "用户原话，原样"
+            },
+            "caps": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "search",
+                  "open",
+                  "see",
+                  "generate"
+                ]
+              }
+            },
+            "host": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "brief"
+          ]
+        }
+      },
+      {
+        "name": "hex_turn",
+        "description": "一轮：user=用户这一轮原话；其余是宿主的判断（brief/refs/ask/directions/pick/draft/learn/say/topic）。返回 user_text（原样发给用户）和 next。字段说明见 hex_guide。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "payload": {
+              "type": "object",
+              "description": "turn 的 JSON 对象"
+            },
+            "session": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "payload"
+          ]
+        }
+      },
+      {
+        "name": "hex_status",
+        "description": "当前会话的理解、下一步建议、相关口味。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "session": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "hex_taste",
+        "description": "口味库：list（只读）。edit / forget / purge / restore 是管理操作，默认关闭（需运营方设置 HEX_MCP_ADMIN=1）；用户在对话里要撤回，请用 hex_turn 的 forget。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "list",
+                "forget",
+                "purge",
+                "edit",
+                "restore"
+              ]
+            },
+            "id": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "all": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "action"
+          ]
+        }
+      },
+      {
+        "name": "hex_guide",
+        "description": "宿主使用说明（SKILL.md 全文）。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ]
+  }
+}

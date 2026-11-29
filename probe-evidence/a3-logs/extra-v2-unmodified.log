@@ -1,0 +1,9 @@
+flow-cinematic {"draft_ok": false, "delivery": false, "errors": ["draft.decisions[0]：「左侧窗户柔光」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[1]：「暖棕与奶白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[2]：「右下主体左侧留白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）"]}
+flow-poster {"draft_ok": false, "delivery": false, "errors": ["draft.decisions[0]：「左侧窗户柔光」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[1]：「暖棕与奶白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[2]：「右下主体左侧留白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）"]}
+flow-car {"draft_ok": false, "delivery": false, "errors": ["draft.decisions[0]：「左侧窗户柔光」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[1]：「暖棕与奶白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[2]：「右下主体左侧留白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）"]}
+ticket-same-confirm {"generation": {"issued": false, "user_note": "提示词已确认。出图要单独说：确认之后，再发一句要出几张（比如“出1张”）。"}, "confirmed": true, "HEX_NO_GEN": "1"}
+Traceback (most recent call last):
+  File "<探针目录>/harness/extra-v2.py", line 22, in <module>
+    c=fresh('withdrawal-positive','我一直喜欢蓝色');r=c.turn({'learn':[{'kind':'prefer','text':'蓝色背景','quote':'一直喜欢蓝色'}]});tid=r['learned'][0]['id'];r=c.turn({'user':'删除蓝色背景那条口味','forget':[{'taste':tid,'quote':'删除蓝色背景那条口味'}]});c.start('猫咪图片');st=c.tool('hex_status',{});result('withdrawal-positive','withdrawn entry not resurfaced',{'forgotten':r.get('forgotten'),'taste':st.get('taste')});c.close()
+                                                                                                                                         ~^^^^^^^^^^^
+KeyError: 'learned'

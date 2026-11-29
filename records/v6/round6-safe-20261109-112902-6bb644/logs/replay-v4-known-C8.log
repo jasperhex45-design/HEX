@@ -1,0 +1,11 @@
+✓ s1.jsonl：6 次调用已重放
+✓ s2.jsonl：5 次调用已重放
+✓ s4.jsonl：9 次调用已重放
+✓ s5.jsonl：4 次调用已重放
+✓ s6.jsonl：6 次调用已重放
+（重放用的数据目录保留在 /home/claude/round6-20261109-111835-454988/tmp/hex-replay-zzq8wcvy，未删除）
+全部一致
+✓ s3-from-a3-synthetic.jsonl：5 次调用已重放
+（重放用的数据目录保留在 /home/claude/round6-20261109-111835-454988/tmp/hex-replay-tmsbqshq，未删除）
+全部一致
+exit=0

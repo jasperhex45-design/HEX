@@ -1,0 +1,83 @@
+{
+ "id": "moss-image",
+ "label": "MOSS-Image（ComfyUI 模板）",
+ "aliases": [
+  "moss-image",
+  "moss image",
+  "moss",
+  "mossimage",
+  "莫斯"
+ ],
+ "language": "en",
+ "negative": "field",
+ "ratio": "note",
+ "text_in_image": "unknown",
+ "writing": [
+  "写成完成后画面的描述（caption），不要写成“请画一张…”的请求句。",
+  "负面词保持简短。",
+  "构图要求严格时优先用布局框定位置，比文字描述位置更可靠。",
+  "模板默认打开的提示词增强器会改写原文：手法词（机位、焦段、光位）可能被改掉。"
+ ],
+ "note": "box-opt 新增（未在本机验证）：写法要点转述自 ComfyUI 的 MOSS-Image 官方教程（REPORT §8 / craft KB S9）；增强器开关在宿主那边的工作流里，HEX 只能在工单里给出可选的 backend_hints 建议，宿主或 MCP 不支持就不起作用。",
+ "facts": [
+  {
+   "field": "writing",
+   "claim": "提示词按画面描述（caption）写",
+   "status": "secondary",
+   "source": "ComfyUI MOSS-Image 官方教程（S9，craft KB 转述）",
+   "checked": "2026-11-11"
+  },
+  {
+   "field": "enhancer",
+   "claim": "官方模板默认开启提示词增强器（enable_prompt_enhancer），布局框模板默认关闭",
+   "status": "secondary",
+   "source": "ComfyUI MOSS-Image 官方教程（S9）",
+   "checked": "2026-11-11"
+  },
+  {
+   "field": "refs",
+   "claim": "模型本身不吃参考图，参考图只经过增强器影响改写文字",
+   "status": "secondary",
+   "source": "ComfyUI MOSS-Image 官方教程（S9）",
+   "checked": "2026-11-11"
+  }
+ ],
+ "verification": "partial",
+ "ratio_param": false,
+ "backend_hints": {
+  "prompt_enhancer": "off",
+  "when": "手法词（机位/光位/焦段）要求严格时",
+  "status": "unverified",
+  "why": "增强器会改写原文，HEX 写进去的手法可能被改掉"
+ },
+ "craft": {
+  "structure": [
+   "一段完成后画面的英文描述：主体 → 动作 → 机位/景别 → 光 → 色 → 媒介"
+  ],
+  "length": "中等",
+  "good_at": [
+   "按布局框定构图"
+  ],
+  "weak_at": [
+   "增强器开着时，手法词不一定保留"
+  ],
+  "tips": [
+   "出图后在 Preview Any 里核对实际送进模型的文字",
+   "手法要求严格就建议关增强器（backend_hints）"
+  ],
+  "skeleton": "<subject and action>, <camera angle and framing>, <light direction and quality>, <palette>, <medium>.",
+  "design_to_prompt_template": {
+   "principle": "模板只给段落结构槽位，绝不固化题材；先把 HEX 的视觉设计决定（情绪/机位/景别/光影物理/色板/留白）想透，再逐段填入结构。",
+   "paragraphs_zh_local": [
+    "① 媒介气质 + 主体身份外貌（五官/发型/发丝状态）+ 服装面料肌理与剪裁轮廓",
+    "② 人物朝向、肩颈肢体曲线、动作相位、视线落点与自然非摆拍微表情",
+    "③ 画幅与景别 + 主体坐标落点、自然裁切边、负空间留白与视觉几何结构（对角线/三分法）+ 机位与焦段景深",
+    "④ 户外/室内环境纵深 + 实物主光方向/软硬、阴影着色与高光滚落 + 唯一强调色 + 真实胶片/光学微瑕质感"
+   ],
+   "paragraphs_en_compact": "Caption style (60–120 words): <medium>, <subject & concrete action>, <camera angle, framing & negative space>, <motivated light source, direction & colored shadows>, <tactile texture & single warm/cool accent>."
+  },
+  "status": "experience",
+  "note": "未在本机验证；以 ComfyUI 当前模板为准。"
+ },
+ "listed": false
+}

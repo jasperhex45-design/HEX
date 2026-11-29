@@ -1,0 +1,185 @@
+[
+ {
+  "cmd": "start",
+  "brief": "这次要一张很暗、很低调的威士忌产品图，用 Midjourney，横版 16:9",
+  "caps": "search,open",
+  "host": "Claude Opus 5.5（本会话）"
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "topic": [
+    "威士忌"
+   ],
+   "brief": {
+    "set": [
+     {
+      "aspect": "主体",
+      "value": "威士忌（产品图）",
+      "source": "user",
+      "quote": "威士忌产品图"
+     },
+     {
+      "aspect": "明暗",
+      "value": "很暗、很低调",
+      "source": "user",
+      "quote": "很暗、很低调",
+      "hard": true
+     },
+     {
+      "aspect": "风格",
+      "value": "低调光产品摄影",
+      "source": "user",
+      "quote": "很暗、很低调的威士忌产品图"
+     }
+    ],
+    "unclear": [
+     "画面里除了酒瓶还要什么",
+     "瓶身标签怎么处理"
+    ]
+   },
+   "say": "暗调我按你这次说的来（我记得你平时喜欢亮一点的画面，这次不套用）。还差两个小问题：",
+   "ask": [
+    {
+     "q": "画面里只放酒瓶，还是配一个杯子/冰块？",
+     "aspect": "道具",
+     "options": [
+      "只有酒瓶",
+      "酒瓶加一杯酒（有冰球）",
+      "酒瓶加杯子，旁边散落几颗橡木塞或麦粒"
+     ]
+    },
+    {
+     "q": "瓶身标签要不要露出文字？",
+     "aspect": "标签",
+     "options": [
+      "做成看不清字的虚构标签",
+      "不要标签",
+      "我会给真实品牌名"
+     ]
+    }
+   ]
+  },
+  "expect_ok": true
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "酒瓶加一杯带冰球的酒，标签做成看不清字的就行",
+   "draft": {
+    "model": "midjourney",
+    "aspect_ratio": "16:9",
+    "prompt": "a bottle of amber whisky and a short crystal tumbler with a single clear ice sphere on a dark walnut bar top, low-key product photography, one narrow strip light from camera left grazing the bottle's edge and the glass rim, the whisky glowing warm amber where the light passes through, everything else falling into deep near-black shadow, a fictional paper label with soft illegible lettering, subtle warm haze in the background, bottle placed left of center, tumbler slightly forward on the right, low eye-level camera, wide frame with generous dark negative space on the right",
+    "decisions": [
+     {
+      "aspect": "主体",
+      "what": "一瓶威士忌加一杯带冰球的酒",
+      "source": "user",
+      "quote": "酒瓶加一杯带冰球的酒"
+     },
+     {
+      "aspect": "标签",
+      "what": "虚构标签，字看不清",
+      "source": "user",
+      "quote": "标签做成看不清字的就行"
+     },
+     {
+      "aspect": "光",
+      "what": "左侧一条窄条灯擦过瓶身边缘和杯口",
+      "source": "hex",
+      "why": "低调光里只用一道光勾出玻璃轮廓，其余沉进黑里"
+     },
+     {
+      "aspect": "色调",
+      "what": "只有酒液是暖琥珀色，其余接近黑",
+      "source": "hex",
+      "why": "「很低调」时让唯一的颜色落在产品上"
+     },
+     {
+      "aspect": "构图",
+      "what": "酒瓶偏左、杯子在右前，右侧大面积暗部留空，低机位平视",
+      "source": "hex",
+      "why": "16:9 横版要给右侧留空间，可放文案"
+     },
+     {
+      "aspect": "明暗",
+      "what": "整体提亮、暗部看得清",
+      "source": "history",
+      "taste": "t-1e9f93"
+     }
+    ]
+   }
+  },
+  "expect_ok": false
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "酒瓶加一杯带冰球的酒，标签做成看不清字的就行",
+   "draft": {
+    "model": "midjourney",
+    "aspect_ratio": "16:9",
+    "prompt": "a bottle of amber whisky and a short crystal tumbler with a single clear ice sphere on a dark walnut bar top, low-key product photography, one narrow strip light from camera left grazing the bottle's edge and the glass rim, the whisky glowing warm amber where the light passes through, everything else falling into deep near-black shadow, a fictional paper label with soft illegible lettering, subtle warm haze in the background, bottle placed left of center, tumbler slightly forward on the right, low eye-level camera, wide frame with generous dark negative space on the right",
+    "decisions": [
+     {
+      "aspect": "明暗",
+      "what": "很暗、低调光，大部分画面接近黑",
+      "source": "user",
+      "quote": "很暗、很低调"
+     },
+     {
+      "aspect": "主体",
+      "what": "一瓶威士忌加一杯带冰球的酒",
+      "source": "user",
+      "quote": "酒瓶加一杯带冰球的酒"
+     },
+     {
+      "aspect": "标签",
+      "what": "虚构标签，字看不清",
+      "source": "user",
+      "quote": "标签做成看不清字的就行"
+     },
+     {
+      "aspect": "光",
+      "what": "左侧一条窄条灯擦过瓶身边缘和杯口",
+      "source": "hex",
+      "why": "低调光里只用一道光勾出玻璃轮廓，其余沉进黑里"
+     },
+     {
+      "aspect": "色调",
+      "what": "只有酒液是暖琥珀色，其余接近黑",
+      "source": "hex",
+      "why": "「很低调」时让唯一的颜色落在产品上"
+     },
+     {
+      "aspect": "构图",
+      "what": "酒瓶偏左、杯子在右前，右侧大面积暗部留空，低机位平视",
+      "source": "hex",
+      "why": "16:9 横版要给右侧留空间，可放文案"
+     }
+    ],
+    "taste_skip": [
+     {
+      "taste": "t-1e9f93",
+      "why": "你这次要很暗、很低调的画面"
+     }
+    ]
+   }
+  },
+  "expect_ok": true
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "可以"
+  },
+  "expect_ok": true
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "确认"
+  },
+  "expect_ok": true
+ }
+]

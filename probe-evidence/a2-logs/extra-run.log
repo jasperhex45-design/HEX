@@ -1,0 +1,11 @@
+flow-cinematic {"draft_ok": true, "delivery": true, "errors": null}
+flow-poster {"draft_ok": true, "delivery": true, "errors": null}
+flow-car {"draft_ok": true, "delivery": true, "errors": null}
+ticket-same-confirm {"generation": {"issued": true, "ticket": {"count": 2, "quote": "确认，出2张", "hash": "2048cbf0b3fd7de8", "model": "generic", "at": "2026-11-08T13:56:55+00:00", "prompt": {"prompt": "一只猫坐在木桌上，左侧窗户柔光，暖棕与奶白配色，猫位于画面右下，左侧留白。"}}, "user_note": "好，按确认的这一版出 2 张。"}, "confirmed": true, "HEX_NO_GEN": "1"}
+withdrawal-positive {"forgotten": ["t-1e5145"], "taste": {"personal": [], "craft": []}}
+extra-malformed-hex_status {"ok": true, "session": "hx-20261108-135655-4820", "brief": "帮我画一只猫", "turns": 1, "confirmed": false, "drafts": 0, "refs": [], "learned": [], "understood": {}, "next": {"do": "understand", "say": "先读懂用户：把原话里已经清楚的项写进 brief.set（source=user + quote），会影响结果但不清楚的写进 brief.unclear；同一次 turn 里接着做下一步（追问/找参考/给方向/出草稿，按需求判断）。", "gap
+extra-malformed-hex_taste {"ok": true, "entries": []}
+extra-malformed-hex_guide {"ok": true, "guide": "---\nname: hex-agent\ndescription: 把用户模糊的出图想法变清楚，用审美把它做成用户本人确认的提示词，并从反馈里学这位用户的口味。\n---\n# HEX（宿主使用说明）\n\n你（宿主模型）负责思考：理解用户、追问、找参考、做审美判断、写提示词。\nHEX 负责记账和把关：记住每一项从哪来、拦住会伤害用户的做法、渲染给用户看的原文、把反馈变成口味。\n\n审美方法见 `hexagent/knowledge/aesthetics.md`；模型写法见 `hexagent/knowledge/models/*.json`（每张卡的 facts 写明依据来源和可
+extra-malformed-hex_start {"ok": false, "errors": ["--brief：需要用户的原话（至少 2 个字），原样粘贴，不要改写"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+extra-malformed-hex_turn {"ok": false, "errors": ["directions：2–4 个方向（用户委托时可以只给 1 个默认方向）"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+parse-recovery {"parse_error": {"code": -32700, "message": "Parse error"}, "ping": {"jsonrpc": "2.0", "id": 3, "result": {}}}

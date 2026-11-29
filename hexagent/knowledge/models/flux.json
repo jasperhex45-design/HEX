@@ -1,0 +1,73 @@
+{
+ "id": "flux",
+ "label": "FLUX",
+ "aliases": [
+  "flux",
+  "flux.1",
+  "flux2",
+  "flux 2"
+ ],
+ "language": "en",
+ "negative": "positive",
+ "ratio": "sentence",
+ "text_in_image": "good",
+ "writing": [
+  "英文自然语言，主体在前。",
+  "不支持负面提示：把“不要什么”改写成正面描述（例如“干净的纯色背景”而不是“不要杂物”）。"
+ ],
+ "note": "写法要点来自 facts 里列出的来源（status：official=官方文档/模型卡，secondary=第三方转述，unverified=未找到依据）；模型版本变化快，以平台当前说明为准。",
+ "facts": [
+  {
+   "field": "family",
+   "claim": "FLUX.1-dev 是 guidance-distilled 模型",
+   "status": "official",
+   "source": "https://huggingface.co/docs/diffusers/main/en/api/pipelines/flux",
+   "checked": "2026-11-08"
+  },
+  {
+   "field": "negative",
+   "claim": "FLUX 不支持负面提示；把要避开的东西改写成它的正面反面（“no crowds”→“empty, peaceful solitude”；“no text”→“clean surfaces”）",
+   "status": "official",
+   "source": "https://docs.bfl.ai/guides/prompting_guide_t2i_negative",
+   "checked": "2026-11-10"
+  },
+  {
+   "field": "order",
+   "claim": "正面描述放在最前面；想避开的东西反复出现时，把想要的写得更具体",
+   "status": "official",
+   "source": "https://docs.bfl.ai/guides/prompting_guide_t2i_negative",
+   "checked": "2026-11-10"
+  }
+ ],
+ "verification": "partial",
+ "ratio_param": false,
+ "craft": {
+  "structure": [
+   "自然语言整句，按重要性从前往后写",
+   "主体 → 场景 → 光 → 色 → 构图 → 媒介"
+  ],
+  "length": "中到长都行，写清楚比写短重要；不用关键词堆叠",
+  "good_at": [
+   "真实感的人物和材质",
+   "按文字描述摆构图",
+   "短文字渲染（放引号里）"
+  ],
+  "weak_at": [
+   "不支持负面提示：不要的东西改写成正面描述（“空旷的街道”而不是“没有人”）",
+   "不认 (word:1.2) 这类权重写法"
+  ],
+  "tips": [
+   "没有负面提示词：不写 no blur，写 sharp focus",
+   "写实要点名相机、镜头和胶片",
+   "多张参考图写明各自的角色"
+  ],
+  "skeleton": "<subject first, doing action>, <setting>. <shot: camera, lens, film stock>. <light: source and direction>. <colour bound to a named object (hex ok)>. <composition>.",
+  "status": "official",
+  "note": "dev15：按 BFL FLUX.2 Prompting Guide 改写（2026-11-12 取）。",
+  "words": "英文 30–80 个词（BFL 官方：越靠前权重越大）"
+ },
+ "current": [
+  "不支持负面提示（官方）",
+  "最重要的放最前面"
+ ]
+}

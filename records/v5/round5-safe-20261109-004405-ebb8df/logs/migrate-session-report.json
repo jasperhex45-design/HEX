@@ -1,0 +1,64 @@
+{
+ "version": "1.0.0a5",
+ "ok": true,
+ "session": "hx-20261108-153725-56d8",
+ "read_only": true,
+ "legacy_hard_items": [
+  {
+   "aspect": "排除:普通的汽车广告",
+   "value": "普通的汽车广告",
+   "quote": "不要普通的汽车广告",
+   "origin": "legacy",
+   "domain": "unclassified",
+   "shown_in_draft": true,
+   "needs_user_confirm_to_move_out": true,
+   "a5_extractor_would_produce_same": true,
+   "note": ""
+  },
+  {
+   "aspect": "画幅",
+   "value": "竖版 4:5",
+   "quote": "做成竖版 4:5",
+   "origin": "legacy",
+   "domain": "unclassified",
+   "shown_in_draft": true,
+   "needs_user_confirm_to_move_out": true,
+   "a5_extractor_would_produce_same": null,
+   "note": ""
+  },
+  {
+   "aspect": "排除:照搬某位摄影师的个人风格",
+   "value": "照搬某位摄影师的个人风格",
+   "quote": "不要照搬某位摄影师的个人风格",
+   "origin": "legacy",
+   "domain": "unclassified",
+   "shown_in_draft": true,
+   "needs_user_confirm_to_move_out": true,
+   "a5_extractor_would_produce_same": true,
+   "note": ""
+  },
+  {
+   "aspect": "排除:把它记成长期口味",
+   "value": "把它记成长期口味",
+   "quote": "不要把它记成长期口味",
+   "origin": "legacy",
+   "domain": "unclassified",
+   "shown_in_draft": true,
+   "needs_user_confirm_to_move_out": true,
+   "a5_extractor_would_produce_same": true,
+   "note": ""
+  },
+  {
+   "aspect": "排除:求一张照片把所有细节都拍",
+   "value": "求一张照片把所有细节都拍",
+   "quote": "不要求一张照片把所有细节都拍",
+   "origin": "legacy",
+   "domain": "unclassified",
+   "shown_in_draft": true,
+   "needs_user_confirm_to_move_out": true,
+   "a5_extractor_would_produce_same": false,
+   "note": "a5 的抽取规则不会再从这句原话得到这一项（例如“不要求”被误切成“不要+求”）"
+  }
+ ],
+ "how_to_fix": "不在这里改。请宿主把要移出提示词的项和理由给用户看；用户同意后，在下一次 hex_turn 里用 brief.classify （domain=workflow + kind + why + confirm_quote=用户同意的原话）。HEX 会在会话里留下更正前后的完整记录。"
+}

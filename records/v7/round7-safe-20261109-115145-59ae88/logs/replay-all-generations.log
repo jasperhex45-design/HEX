@@ -1,0 +1,47 @@
+✓ s1.jsonl：8 次调用已重放（记录版本 a3）
+✓ s2.jsonl：4 次调用已重放（记录版本 a3）
+✓ s3.jsonl：6 次调用已重放（记录版本 a3）
+✓ s4.jsonl：4 次调用已重放（记录版本 a3）
+✓ s5.jsonl：6 次调用已重放（记录版本 a3）
+✓ s6.jsonl：2 次调用已重放（记录版本 a3）
+✓ s7.jsonl：1 次调用已重放（记录版本 a3）
+✓ s8.jsonl：9 次调用已重放（记录版本 a3）
+✓ s9.jsonl：5 次调用已重放（记录版本 a3）
+✓ s10-mcp.jsonl：9 次调用已重放（记录版本 a3）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-vhu7l1yp，未删除）
+全部一致
+✓ s1.jsonl：6 次调用已重放（记录版本 a4）
+✓ s2.jsonl：5 次调用已重放（记录版本 a4）
+✓ s4.jsonl：9 次调用已重放（记录版本 a4）
+✓ s5.jsonl：4 次调用已重放（记录版本 a4）
+✓ s6.jsonl：6 次调用已重放（记录版本 a4）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-515ww22e，未删除）
+全部一致
+✓ s3-from-a3-synthetic.jsonl：5 次调用已重放（记录版本 a4）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-ma8wtiym，未删除）
+全部一致
+✓ s1.jsonl：4 次调用已重放（记录版本 a5）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-dfe9ur_1，未删除）
+全部一致
+✓ s2.jsonl：3 次调用已重放（记录版本 a5）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-a0oj60q4，未删除）
+全部一致
+✓ s4.jsonl：2 次调用已重放（记录版本 a5）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-9hedcboi，未删除）
+全部一致
+✓ s3.jsonl：3 次调用已重放（记录版本 a5）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-vvat_vwd，未删除）
+全部一致
+✓ s1.jsonl：3 次调用已重放（记录版本 a6）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-nkwy0nhf，未删除）
+全部一致
+✓ s2b.jsonl：5 次调用已重放（记录版本 a6）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-9_tkno2s，未删除）
+全部一致
+✓ s1.jsonl：3 次调用已重放（记录版本 a7）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-9tjl7jbr，未删除）
+全部一致
+✓ s2.jsonl：3 次调用已重放（记录版本 a7）
+（重放用的数据目录保留在 /home/claude/round7-20261109-114518-ddd981/tmp/hex-replay-r13m1f5u，未删除）
+全部一致
+exit=0

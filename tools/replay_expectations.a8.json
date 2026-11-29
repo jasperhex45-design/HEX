@@ -1,0 +1,41 @@
+[
+ {
+  "record": "records/v5/round5-safe-20261109-004405-ebb8df/s1.jsonl",
+  "call": 4,
+  "field": "warnings",
+  "old_sha256": "df1baecd146c560ebf32f42bc30ce3c3d07a8ff2a33bd415a8f43e48173503ab",
+  "new": [
+   "参考 r8 的来源改了，但 why 还是旧文字（「用户本轮附上此前已选取的官方图片；来源页https://www.nio.com/ep9；拍摄方式未验证」）：如果它描述了旧来源，按 id 再提交一次新的 why；核对过不用改就写 keep_why: true",
+   "参考 r9 的来源改了，但 why 还是旧文字（「用户本轮附上此前已选取的官方图片；来源页https://www.nio.com/ep9；拍摄方式未验证」）：如果它描述了旧来源，按 id 再提交一次新的 why；核对过不用改就写 keep_why: true"
+  ],
+  "change": "A8-KW",
+  "reason": "流畅的中文长提示词不再误报“像关键词堆砌”（a8 复测次要问题）"
+ },
+ {
+  "record": "records/v5/round5-safe-20261109-004405-ebb8df/s2.jsonl",
+  "call": 3,
+  "field": "warnings",
+  "old_sha256": "7590c4c361cace0df729da20f2e47171073250daefcc093080cd43e22a79269c",
+  "new": null,
+  "change": "A8-KW",
+  "reason": "流畅的中文长提示词不再误报“像关键词堆砌”（a8 复测次要问题）"
+ },
+ {
+  "record": "records/v6/round6-safe-20261109-112902-6bb644/s1.jsonl",
+  "call": 3,
+  "field": "warnings",
+  "old_sha256": "7590c4c361cace0df729da20f2e47171073250daefcc093080cd43e22a79269c",
+  "new": null,
+  "change": "A8-KW",
+  "reason": "流畅的中文长提示词不再误报“像关键词堆砌”（a8 复测次要问题）"
+ },
+ {
+  "record": "records/v7/round7-safe-20261109-115145-59ae88/s1.jsonl",
+  "call": 3,
+  "field": "warnings",
+  "old_sha256": "7590c4c361cace0df729da20f2e47171073250daefcc093080cd43e22a79269c",
+  "new": null,
+  "change": "A8-KW",
+  "reason": "流畅的中文长提示词不再误报“像关键词堆砌”（a8 复测次要问题）"
+ }
+]

@@ -1,0 +1,56 @@
+[
+ {
+  "record": "records/v3/raw/s1.jsonl",
+  "call": 2,
+  "field": "user_text",
+  "old_sha256": "12863933771c8cee76b2946d75026b26eb6ec079aaf3651b05d27271b7a8a801",
+  "new": "我在选项卡里问你 3 个问题，点选就行；都不合适的话，直接用自己的话说。",
+  "change": "B2-CARD",
+  "reason": "原生卡片模式下，照发的文字不再重复列卡片里的问题和选项（dev11 B2）"
+ },
+ {
+  "record": "records/v3/raw/s2.jsonl",
+  "call": 2,
+  "field": "user_text",
+  "old_sha256": "5411d4a3daa75fb0c83d7ec6ae2b00afbfb2dcbf0c00457d7f1f9ecf52210ea3",
+  "new": "我在选项卡里问你 3 个问题，点选就行；都不合适的话，直接用自己的话说。",
+  "change": "B2-CARD",
+  "reason": "原生卡片模式下，照发的文字不再重复列卡片里的问题和选项（dev11 B2）"
+ },
+ {
+  "record": "records/v3/raw/s3.jsonl",
+  "call": 2,
+  "field": "user_text",
+  "old_sha256": "b1af343f4df321a71d6ee79c754938806bff4869e198e3dcde31135fe379cca4",
+  "new": "暗调我按你这次说的来（我记得你平时喜欢亮一点的画面，这次不套用）。还差两个小问题：\n我在选项卡里问你 2 个问题，点选就行；都不合适的话，直接用自己的话说。",
+  "change": "B2-CARD",
+  "reason": "原生卡片模式下，照发的文字不再重复列卡片里的问题和选项（dev11 B2）"
+ },
+ {
+  "record": "records/v3/raw/s5.jsonl",
+  "call": 2,
+  "field": "user_text",
+  "old_sha256": "985129cb800119cb00f0f175870b9be61a10ae7375a4231a3cf1b1f424f00800",
+  "new": "说明一下：我这边不能联网搜参考，下面的问题和之后的方向都基于我已知的汽车广告常见做法。\n我在选项卡里问你 3 个问题，点选就行；都不合适的话，直接用自己的话说。",
+  "change": "B2-CARD",
+  "reason": "原生卡片模式下，照发的文字不再重复列卡片里的问题和选项（dev11 B2）"
+ },
+ {
+  "record": "records/v3/raw/s6.jsonl",
+  "call": 2,
+  "field": "user_text",
+  "old_sha256": "aa6ca652102a1011b90fa47f60e5d14bb3e2e2bbea01405f60bde358b07f4cab",
+  "new": "我在选项卡里问你 1 个问题，点选就行；都不合适的话，直接用自己的话说。",
+  "change": "B2-CARD",
+  "reason": "原生卡片模式下，照发的文字不再重复列卡片里的问题和选项（dev11 B2）"
+ },
+ {
+  "record": "records/v3/raw/s8.jsonl",
+  "call": 3,
+  "field": "user_text",
+  "old_sha256": "affb951e3b57f9dcda428ef1c9860dd02c4ffba9ce2e4d4636a596012a186c0a",
+  "new": "1）新品是什么？说一下颜色和最想突出的卖点（比如面料、版型、保暖）。\n上面的直接打字回答；另外 1 个问题在选项卡里，点选就行，也可以用自己的话说。",
+  "change": "B2-CARD",
+  "reason": "原生卡片模式下，照发的文字不再重复列卡片里的问题和选项（dev11 B2）"
+ }
+]

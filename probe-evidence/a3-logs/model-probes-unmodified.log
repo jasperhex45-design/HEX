@@ -1,0 +1,5 @@
+model-negation-0 {"understood": {"模型": {"value": "seedream", "source": "user", "quote": "即梦", "hard": false}}, "draft_ok": true, "errors": null}
+model-negation-1 {"understood": {"模型": {"value": "seedream", "source": "user", "quote": "即梦", "hard": false}}, "draft_ok": true, "errors": null}
+model-negation-2 {"understood": {"模型": {"value": "seedream", "source": "user", "quote": "即梦", "hard": false}}, "draft_ok": true, "errors": null}
+positive-avoid-dropped {"ok": false, "errors": ["draft.decisions[0]：「左侧窗户柔光」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[1]：「暖棕与奶白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[2]：「右下主体左侧留白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+flux-avoid-dropped {"ok": false, "errors": ["draft.decisions[0]：「左侧窗户柔光」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[1]：「暖棕与奶白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "draft.decisions[2]：「右下主体左侧留白」在最终提示词里找不到——用 at 写出它在最终提示词里的原文片段（换了语言/写法时必需）", "硬要求「人物」（原话：不要人物）没有出现在最终提示词里（这个模型不支持负面提示，要改写成正面描述写进正文）；如果换了语言或写法，在对应的

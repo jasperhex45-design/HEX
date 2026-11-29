@@ -1,0 +1,103 @@
+{
+ "id": "nano-banana",
+ "label": "Gemini 图像（Nano Banana）",
+ "aliases": [
+  "nano banana",
+  "nano banana 2.1",
+  "nano 2.1",
+  "nano2.1",
+  "nano",
+  "gemini",
+  "香蕉"
+ ],
+ "language": "en",
+ "negative": "sentence",
+ "ratio": "sentence",
+ "text_in_image": "good",
+ "writing": [
+  "像对摄影师说话一样写一段完整描述，不要关键词堆。",
+  "画面文字用引号；画幅写成一句话。",
+  "风格化作品写清线条、颜色这类具体视觉细节，结果才稳定。"
+ ],
+ "note": "写法要点来自 facts 里列出的来源（status：official=官方文档/模型卡，secondary=第三方转述，unverified=未找到依据）；模型版本变化快，以平台当前说明为准。",
+ "facts": [
+  {
+   "field": "text_in_image",
+   "claim": "3.1 Flash Image 官方描述含 reliable text rendering / 改进的多语言文字渲染",
+   "status": "official",
+   "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image",
+   "checked": "2026-11-08"
+  },
+  {
+   "field": "ratio",
+   "claim": "API 用 aspect_ratio 参数设置画幅（支持的比例随版本变化）",
+   "status": "official",
+   "source": "https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image.md",
+   "checked": "2026-11-08"
+  },
+  {
+   "field": "family",
+   "claim": "当前有 Nano Banana 2.1（gemini-nano-banana-2.1，新项目推荐）、2 Lite（gemini-3.1-flash-lite-image，最快，不擅长多参考图和多轮编辑）、2（gemini-3.1-flash-image）、Pro（gemini-3-pro-image，复杂任务）；2.5 Flash Image 是旧版",
+   "status": "official",
+   "source": "https://aistudio.google.com/docs/image-generation",
+   "checked": "2026-11-10"
+  },
+  {
+   "field": "ratio",
+   "claim": "Nano Banana 2.1 和 3.1 Flash Image 新增 1:4、4:1、1:8、8:1",
+   "status": "official",
+   "source": "https://aistudio.google.com/docs/image-generation",
+   "checked": "2026-11-10"
+  },
+  {
+   "field": "writing",
+   "claim": "官方建议：把场景写得具体丰富（主体、环境、光、机位、镜头）；风格化作品写清线条、颜色等视觉细节",
+   "status": "official",
+   "source": "https://aistudio.google.com/docs/image-generation",
+   "checked": "2026-11-10"
+  }
+ ],
+ "verification": "official",
+ "ratio_param": true,
+ "craft": {
+  "structure": [
+   "像对人说话那样描述一个场景，整段叙述，不要关键词列表",
+   "改图时直接说改哪里、其余保持不变"
+  ],
+  "length": "中等：一小段话",
+  "good_at": [
+   "带参考图的编辑和多图融合",
+   "角色/产品在多张图之间保持一致",
+   "理解真实世界常识"
+  ],
+  "weak_at": [
+   "长段或小字号文字",
+   "画幅往往跟着输入图或平台选项走"
+  ],
+  "tips": [
+   "有参考图就用参考图，用文字说明每张图各取什么（禁止仅在工单记账而正文不点明各图职责）",
+   "说明拍摄方式和用途，它会据此补合理的细节；改图明确写出 Change only / Keep unchanged"
+  ],
+  "anti_bias": [
+   "区分家族成员能力：多参考融合与多轮高精度编辑使用 Nano Banana 2.1 / Pro；2 Lite 速度优先，不宜做复杂多图约束。",
+   "破除数字平滑塑料表面：指定自然哑光肌理、材质真实微磨损、局部暗部吸收而非整体塑料反光。",
+   "编辑防漂移：修改时同步锁死构图、主体姿势与未修改区域的原始像素关系。"
+  ],
+  "skeleton": "<一句话说这是什么图、给谁看>。<主体在做什么、在哪里>。<光和色>。<机位与构图>。<要保持不变的部分 / 要改的部分>。",
+  "design_to_prompt_template": {
+   "principle": "Gemini Nano Banana 2.1 / Pro 导演叙事结构：像对摄影师/美术指导口述完整镜头，绝不堆关键词；把 HEX 设计决定融进 4 句连贯叙述。",
+   "slots": [
+    "① 成品用途、真实摄影/艺术媒介与具体时空地点",
+    "② 主体正在做的具体动作、自然神态、衣料与真实微瑕肌理（拒塑料反光）",
+    "③ 明确机位高低、景别、主体落点与大面积负空间留白",
+    "④ 真实实物光源、方向、冷暖阴影着色与唯一强调色；带参考图或改图时末句明确绑定每张图职责与 Keep unchanged / Change only 边界"
+   ]
+  },
+  "status": "experience",
+  "note": "写法经验：来自通用使用经验，没有逐条核对官方文档；模型版本变化快，和平台当前说明不一致时以平台为准。"
+ },
+ "current": [
+  "新项目用 Nano Banana 2.1；多参考图、多轮修改别用 2 Lite",
+  "比例可到 1:8 / 8:1（2.1 和 3.1 Flash Image）"
+ ]
+}

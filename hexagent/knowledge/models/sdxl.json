@@ -1,0 +1,61 @@
+{
+ "id": "sdxl",
+ "label": "Stable Diffusion XL",
+ "aliases": [
+  "sdxl",
+  "stable diffusion",
+  "sd xl",
+  "stable diffusion xl"
+ ],
+ "language": "en",
+ "negative": "field",
+ "ratio": "note",
+ "text_in_image": "weak",
+ "writing": [
+  "英文短语式描述，重要内容放前面。",
+  "排除项写进单独的 negative prompt 字段。",
+  "画幅在生成参数里设置（如 1024x1024 / 832x1216）。"
+ ],
+ "note": "写法要点来自 facts 里列出的来源（status：official=官方文档/模型卡，secondary=第三方转述，unverified=未找到依据）；模型版本变化快，以平台当前说明为准。",
+ "facts": [
+  {
+   "field": "negative",
+   "claim": "管线有 negative_prompt 参数",
+   "status": "official",
+   "source": "https://huggingface.co/docs/diffusers/v0.21.0/en/api/pipelines/stable_diffusion/stable_diffusion_xl",
+   "checked": "2026-11-08"
+  },
+  {
+   "field": "ratio",
+   "claim": "低于 512 像素效果差；画幅在生成参数里设",
+   "status": "official",
+   "source": "https://huggingface.co/docs/diffusers/v0.21.0/en/api/pipelines/stable_diffusion/stable_diffusion_xl",
+   "checked": "2026-11-08"
+  }
+ ],
+ "verification": "official",
+ "ratio_param": false,
+ "craft": {
+  "structure": [
+   "短语/标签式，用逗号隔开；最重要的放最前面",
+   "负面提示单独一栏"
+  ],
+  "length": "短：约 75 个 token 一段，超出部分作用变弱",
+  "good_at": [
+   "配合 LoRA / ControlNet 的风格和构图控制",
+   "可用权重微调（界面支持时用 (word:1.2)）"
+  ],
+  "weak_at": [
+   "画面文字基本不可用",
+   "长句和复杂关系理解弱",
+   "手、细小结构"
+  ],
+  "tips": [
+   "不要写长句；把一句话拆成 5–10 个具体短语",
+   "负面栏只放真的要排除的，不堆几十个通用词"
+  ],
+  "skeleton": "<subject>, <action/pose>, <setting>, <light>, <palette>, <shot type, lens>, <medium/style>",
+  "status": "experience",
+  "note": "写法经验：来自通用使用经验，没有逐条核对官方文档；模型版本变化快，和平台当前说明不一致时以平台为准。"
+ }
+}

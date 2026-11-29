@@ -1,0 +1,64 @@
+[
+ {
+  "id": 4,
+  "version": "1.0.0a5",
+  "got_ok": false,
+  "got_errors": [
+   "draft.model：flux/generic/gpt-image/midjourney/nano-banana/qwen-image/sdxl/seedream（不知道用户用什么就写 generic）。用户说的是出图工具/平台（例如“某某自带的生图能力”）而不是具体模型时：model 写 generic，把用户原话写进 draft.backend {\"name\":\"…\",\"quote\":\"用户原话\"}；不要猜它底层是哪个模型"
+  ],
+  "got_retry": {
+   "keep": [
+    "brief",
+    "say",
+    "user"
+   ],
+   "fix": [
+    "draft"
+   ],
+   "brief_set_ok": [
+    0,
+    1,
+    2
+   ],
+   "brief_set_fix": []
+  },
+  "real_errors": [
+   "draft.model：flux/generic/gpt-image/midjourney/nano-banana/qwen-image/sdxl/seedream（不知道用户用什么就写 generic）"
+  ],
+  "errors_identical_to_real": false,
+  "retry_identical_to_real": true
+ },
+ {
+  "id": 5,
+  "version": "1.0.0a5",
+  "got_ok": false,
+  "got_errors": [
+   "draft.model_why：推荐这个模型的一句理由（来自需求本身，如“要在画面里写中文标题”）",
+   "硬要求「把它记成长期口味」（原话：不要把它记成长期口味）没有出现在最终提示词里；如果换了语言或写法，在对应的 source=user 决定里用 at 写出它在最终提示词里的原文片段。这一项是 HEX 从用户原话里自动抽出的否定，旧版本留下、还没确认是不是画面内容：如果它其实是流程/记忆/授权/参考用法/来源说明，用 brief.classify 把「排除:把它记成长期口味」归为 workflow（它已经在给用户看过的草稿里当画面要求生效过，要附上用户这一轮同意的原话 confirm_quote，否则 HEX 会先问用户）；不要删掉它或伪造 at 片段",
+   "硬要求「求一张照片把所有细节都拍」（原话：不要求一张照片把所有细节都拍）没有出现在最终提示词里；如果换了语言或写法，在对应的 source=user 决定里用 at 写出它在最终提示词里的原文片段。这一项是 HEX 从用户原话里自动抽出的否定，旧版本留下、还没确认是不是画面内容：如果它其实是流程/记忆/授权/参考用法/来源说明，用 brief.classify 把「排除:求一张照片把所有细节都拍」归为 workflow（它已经在给用户看过的草稿里当画面要求生效过，要附上用户这一轮同意的原话 confirm_quote，否则 HEX 会先问用户）；不要删掉它或伪造 at 片段"
+  ],
+  "got_retry": {
+   "keep": [
+    "brief",
+    "say",
+    "user"
+   ],
+   "fix": [
+    "draft"
+   ],
+   "brief_set_ok": [
+    0,
+    1,
+    2
+   ],
+   "brief_set_fix": []
+  },
+  "real_errors": [
+   "draft.model_why：推荐这个模型的一句理由（来自需求本身，如“要在画面里写中文标题”）",
+   "硬要求「把它记成长期口味」（原话：不要把它记成长期口味）没有出现在最终提示词里；如果换了语言或写法，在对应的 source=user 决定里用 at 写出它在最终提示词里的原文片段",
+   "硬要求「求一张照片把所有细节都拍」（原话：不要求一张照片把所有细节都拍）没有出现在最终提示词里；如果换了语言或写法，在对应的 source=user 决定里用 at 写出它在最终提示词里的原文片段"
+  ],
+  "errors_identical_to_real": false,
+  "retry_identical_to_real": false
+ }
+]

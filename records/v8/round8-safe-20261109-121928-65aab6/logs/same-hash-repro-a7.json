@@ -1,0 +1,22 @@
+{
+ "version": "1.0.0a7",
+ "drafts": [
+  {
+   "hash": "066c7f14c0af44d4",
+   "draft_id": null,
+   "shown_seq": 4
+  },
+  {
+   "hash": "e22d1c952190635f",
+   "draft_id": null,
+   "shown_seq": 12
+  },
+  {
+   "hash": "e22d1c952190635f",
+   "draft_id": null,
+   "shown_seq": 13
+  }
+ ],
+ "second_draft_text_equals_real_latest": true,
+ "out_draft_id": null
+}

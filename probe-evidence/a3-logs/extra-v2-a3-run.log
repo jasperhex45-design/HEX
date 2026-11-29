@@ -1,0 +1,11 @@
+flow-cinematic {"draft_ok": true, "delivery": true, "errors": null}
+flow-poster {"draft_ok": true, "delivery": true, "errors": null}
+flow-car {"draft_ok": true, "delivery": true, "errors": null}
+ticket-same-confirm {"generation": {"issued": false, "user_note": "提示词已确认。出图要单独说：确认之后，再发一句要出几张（比如“出1张”）。"}, "confirmed": true, "HEX_NO_GEN": "1"}
+withdrawal-positive {"forgotten": ["t-1e5145"], "taste": {"personal": [], "craft": []}}
+extra-malformed-hex_status {"ok": false, "errors": ["参数 session 应为 str"]}
+extra-malformed-hex_taste {"ok": false, "errors": ["参数 all 应为 bool"]}
+extra-malformed-hex_guide {"ok": false, "errors": ["arguments 必须是对象"]}
+extra-malformed-hex_start {"ok": false, "errors": ["参数 brief 应为 str"]}
+extra-malformed-hex_turn {"ok": false, "errors": ["directions：2–4 个方向（用户委托时可以只给 1 个默认方向）"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}
+parse-recovery {"parse_error": {"code": -32700, "message": "Parse error"}, "ping": {"jsonrpc": "2.0", "id": 3, "result": {}}}

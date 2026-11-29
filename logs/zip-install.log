@@ -1,0 +1,3 @@
+# 2026-11-08T14:14:57Z 直接从 ZIP 安装（离线；--no-build-isolation，用系统已有的 setuptools 构建）
+hexagent 1.0.0a3
+{"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {"listChanged": false}}, "serverInfo": {"name": "hexagent", "version": "1.0.0a3"}, "instructions": "先调用 hex_guide 读一次说明；每轮用户说话后调用一次 hex_turn，把返回的 user_text 原样发给用户。"}}

@@ -1,0 +1,92 @@
+{
+ "id": "midjourney",
+ "label": "Midjourney",
+ "aliases": [
+  "midjourney",
+  "mj",
+  "迷途"
+ ],
+ "language": "en",
+ "negative": "flag",
+ "ratio": "flag",
+ "text_in_image": "weak",
+ "writing": [
+  "英文自然语言画面描述在前，参数在后。",
+  "画幅用 --ar W:H；排除项只放 --no，正文里不写 no/without。",
+  "少用堆砌形容词；具体写主体、光、镜头、材质。",
+  "--no 只放单个词（如 --no text）；多词的排除改写成正面描述。"
+ ],
+ "note": "写法要点来自 facts 里列出的来源（status：official=官方文档/模型卡，secondary=第三方转述，unverified=未找到依据）；模型版本变化快，以平台当前说明为准。",
+ "facts": [
+  {
+   "field": "ratio",
+   "claim": "画幅用 --ar W:H（或 --aspect），写在提示词末尾，须为整数，默认 1:1",
+   "status": "official",
+   "source": "https://docs.midjourney.com/docs/aspect-ratios",
+   "checked": "2026-11-08"
+  },
+  {
+   "field": "text_in_image",
+   "claim": "画面文字能力较弱",
+   "status": "unverified",
+   "source": "",
+   "checked": "2026-11-08"
+  },
+  {
+   "field": "family",
+   "claim": "当前默认是 V8.2（2026-07-24 起；V8.1 可用 --v 8.1 回退）。官方更新页本机打不开，依据是多家第三方报道",
+   "status": "secondary",
+   "source": "https://vidmuse.ai/blog/midjourney-8-2",
+   "checked": "2026-11-10"
+  },
+  {
+   "field": "negative",
+   "claim": "--no 会把列表里的每个词分开读，多词短语可能被误读（“--no modern clothing”会读成 no modern、no clothing）；更稳的做法是正面描述想要的",
+   "status": "official",
+   "source": "https://docs.midjourney.com/hc/en-us/articles/32173351982093-No",
+   "checked": "2026-11-10"
+  },
+  {
+   "field": "text_in_image",
+   "claim": "第三方评测认为 V8.2 的文字渲染比 V7 好，但没有官方说法；长文字仍建议后期排版",
+   "status": "secondary",
+   "source": "https://blakecrosley.com/guides/midjourney",
+   "checked": "2026-11-10"
+  }
+ ],
+ "verification": "partial",
+ "ratio_param": false,
+ "craft": {
+  "structure": [
+   "一句话先写主体和动作，再写场景、光、镜头/媒介，最后是参数",
+   "用短语和逗号，不写命令句（它不执行“请把…放在左边”这类指令）"
+  ],
+  "length": "短到中等：20–60 个英文词；越靠前的词权重越高，超长会被稀释",
+  "good_at": [
+   "氛围、质感、艺术风格",
+   "摄影感和绘画感的整体完成度"
+  ],
+  "weak_at": [
+   "精确的位置和数量",
+   "长段文字（短词放引号里偶尔能成）",
+   "正文里的否定（写 no X 反而容易画出 X）"
+  ],
+  "tips": [
+   "风格强度用参数调（--stylize、--style raw），不要靠堆形容词；V8.2 新出图与编辑区分 Imagine 与 Edit 路径，不用废弃的 --q/--draft/--turbo/--niji/--oref",
+   "要照片感就写镜头和胶片，而不是写 photorealistic 一个词",
+   "位置要求改写成构图词（low angle、subject on the right third）"
+  ],
+  "anti_bias": [
+   "破除满屏“细节汤”：MJ 默认把所有角落画满高反差纹理，要明写大面积暗部留白、失焦安静背景或克制的单一视觉焦点。",
+   "破除橙蓝商业大片滤镜：写具体实物色板（如冷雾灰墙配一点暗红或炭黑与米白纸色），避免默认高饱和橙蓝冷暖糖水撞色。",
+   "多参考防平均：用风格/结构参照时明写单一风格锚点，不靠堆多词权重硬拼。"
+  ],
+  "skeleton": "<subject doing action>, <setting>, <light: direction + quality + color>, <palette>, <shot/lens or medium>",
+  "status": "experience",
+  "note": "写法经验：来自通用使用经验，没有逐条核对官方文档；模型版本变化快，和平台当前说明不一致时以平台为准。"
+ },
+ "current": [
+  "默认 V8.2（第三方报道，官方页未能核对）",
+  "--no 每个词分开读：多词的排除改成正面描述"
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "session": "hx-20261109-024609-4fb2",
+ "log": [
+  {
+   "step": "A: 重复的 brief（真实会话里也是这样）+ 需求项 + 参考 + 只限本张",
+   "ok": true
+  },
+  {
+   "step": "B: 草稿（提示词 = 真实 G2 工单提示词）",
+   "ok": true
+  },
+  {
+   "step": "G1 确认",
+   "ok": true
+  },
+  {
+   "step": "G2 张数（只写工单，不执行）",
+   "ok": true
+  },
+  {
+   "step": "H1 真实原话 + 只限本张",
+   "ok": true
+  }
+ ],
+ "turns": 10,
+ "shown_seq": 4,
+ "ticket_hash": "066c7f14c0af44d4",
+ "ticket_hash_equals_real": true,
+ "candidate_keys": [
+  "排除:因为背景改好了就说全部通"
+ ],
+ "candidate_equals_real": true
+}

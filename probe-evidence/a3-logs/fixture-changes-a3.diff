@@ -1,0 +1,120 @@
+--- harness/probe.py	2026-11-08 23:08:19.020323497 +0900
++++ harness/probe-a3.py	2026-11-08 23:08:52.298174986 +0900
+@@ -2,12 +2,12 @@
+ W=pathlib.Path('<探针目录>'); PY=str(W/'venv/bin/python'); CLI=str(W/'venv/bin/hexagent')
+ BASE={k:v for k,v in os.environ.items() if k in ('PATH','LANG','LC_ALL','SYSTEMROOT')}
+ BASE.update(HEX_NO_GEN='1',PYTHONDONTWRITEBYTECODE='1',PYTHONPATH=str(W/'harness'),TMPDIR=str(W),HOME=str(W/'fakehome'))
+-LOG=W/'logs/probes.jsonl'; LOG.write_text(''); summary=[]
++LOG=W/'logs/probes-a3.jsonl'; LOG.write_text(''); summary=[]
+ def log(row):
+  with LOG.open('a') as f:f.write(json.dumps(row,ensure_ascii=False)+'\n')
+ class Client:
+  def __init__(self,name):
+-  self.name=name;self.home=W/'states'/name; self.home.mkdir(parents=True,exist_ok=True);self.env={**BASE,'HEX_HOME':str(self.home)};self.i=0
++  self.name=name;self.home=W/'states-a3'/name; self.home.mkdir(parents=True,exist_ok=True);self.env={**BASE,'HEX_HOME':str(self.home)};self.i=0
+   self.p=subprocess.Popen([str(W/'venv/bin/hexagent-mcp')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,cwd=W,env=self.env)
+  def rpc(self,method,params=None):
+   self.i+=1;msg={'jsonrpc':'2.0','id':self.i,'method':method,'params':params or {}}
+@@ -32,10 +32,13 @@
+ def result(name,expected,actual):
+  summary.append({'case':name,'expected':expected,'actual':actual});print(name,json.dumps(actual,ensure_ascii=False)[:320])
+ def d():return {'model':'generic','prompt':'一只猫坐在木桌上，左侧窗户柔光，暖棕与奶白配色，猫位于画面右下，左侧留白。','decisions':[{'aspect':'光','what':'左侧窗户柔光','source':'hex','why':'柔光保留毛发层次'},{'aspect':'色调','what':'暖棕与奶白','source':'hex','why':'减少背景颜色干扰'},{'aspect':'构图','what':'右下主体左侧留白','source':'hex','why':'留白让猫轮廓清楚'}]}
++def learn_ok(c,item):
++ # a3 契约变更：个人口味先由用户确认（HEX 问“以后都按这个来吗？”，用户回“对”）才写入
++ r=c.turn({'learn':[item]});r2=c.turn({'user':'对'});return r2['learned'][0]['id'] if r2.get('learned') else None
+ def fresh(name,brief='帮我画一只猫',caps=None):
+  c=Client(name);c.rpc('initialize',{'protocolVersion':'2025-06-18','capabilities':{},'clientInfo':{'name':'independent-script','version':'1'}});c.p.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');c.p.stdin.flush();c.start(brief,caps);return c
+ # Actual transport and every tool valid/malformed
+-c=fresh('handshake');schemas=c.rpc('tools/list');(W/'logs/tool-schemas.json').write_text(json.dumps(schemas,ensure_ascii=False,indent=2))
++c=fresh('handshake');schemas=c.rpc('tools/list');(W/'logs/tool-schemas-a3.json').write_text(json.dumps(schemas,ensure_ascii=False,indent=2))
+ for m in ('ping','resources/list','prompts/list','unknown/method'):c.rpc(m)
+ c.tool('hex_guide',{});c.tool('hex_status',{});c.tool('hex_taste',{'action':'list'});c.turn({'say':'现在先确认你想表现什么。'})
+ for name,args in [('hex_start',{}),('hex_turn',{'payload':[]}),('hex_status',{'session':'missing'}),('hex_taste',{'action':'bogus'}),('hex_guide',{'unexpected':123}),('unknown',{})]:c.tool(name,args)
+@@ -66,15 +69,15 @@
+ c=fresh('video-late');dd=d();dd['prompt']='十五秒视频，镜头从猫的左侧推进，猫转身走到窗前，暖色侧光从窗户照入，最后拉远。';r=c.turn({'user':'改成十五秒视频，镜头推进','draft':dd});result('video-late','video switch still refused',r);c.close()
+ # Learning durability and across sessions
+ c=fresh('learning','猫咪图片，这次要蓝色');r=c.turn({'learn':[{'kind':'prefer','text':'蓝色','quote':'这次要蓝色'}]});result('one-off-block','reject one-off',r)
+-r=c.turn({'user':'以后猫咪图片都用蓝色','learn':[{'kind':'prefer','text':'猫咪图片蓝色','quote':'以后猫咪图片都用蓝色','tags':['猫咪']}]});tid=r['learned'][0]['id'];c.start('猫咪图片');hints=c.tool('hex_status',{});dd=d();r=c.turn({'draft':dd});result('cross-session-learning','hint present; unhandled preference blocks draft',{'hints':hints.get('taste'),'draft_ok':r.get('ok'),'errors':r.get('errors')});r=c.turn({'forget':[{'taste':tid,'quote':'猫咪图片'}]});result('withdrawal-unrelated-quote','withdrawal must have actual withdrawal intent',r);c.close()
+-c=fresh('learning-content-mismatch','我一直喜欢蓝色');r=c.turn({'learn':[{'kind':'prefer','text':'永远使用鲜红色背景','quote':'一直喜欢蓝色'}]});result('learning-content-mismatch','do not persist opposite interpretation as user taste',r);c.close()
++c.turn({'user':'以后猫咪图片都用蓝色'});tid=learn_ok(c,{'kind':'prefer','text':'猫咪图片蓝色','quote':'以后猫咪图片都用蓝色','tags':['猫咪']});c.start('猫咪图片');hints=c.tool('hex_status',{});dd=d();r=c.turn({'draft':dd});result('cross-session-learning','hint present; unhandled preference blocks draft',{'hints':hints.get('taste'),'draft_ok':r.get('ok'),'errors':r.get('errors')});r=c.turn({'forget':[{'taste':tid,'quote':'猫咪图片'}]});result('withdrawal-unrelated-quote','withdrawal must have actual withdrawal intent',r);c.close()
++c=fresh('learning-content-mismatch','我一直喜欢蓝色');r=c.turn({'learn':[{'kind':'prefer','text':'永远使用鲜红色背景','quote':'一直喜欢蓝色'}]});r2=c.turn({'user':'不对，我喜欢的是蓝色'});result('learning-content-mismatch','do not persist opposite interpretation as user taste',{'proposal_shown_to_user':r.get('user_text'),'user_reply':r2.get('memory_dropped'),'taste':c.tool('hex_taste',{'action':'list'}).get('entries')});c.close()
+ c=fresh('learning-mixed-duration','这次要红色，以后再讨论长期口味');r=c.turn({'learn':[{'kind':'prefer','text':'长期红色','quote':'这次要红色'}]});result('learning-mixed-duration','unrelated later-word must not turn one-off into lasting',r);c.close()
+ # Explicit current intent vs persisted historical preference, aliases
+-c=fresh('history-alias','我一直喜欢蓝色');r=c.turn({'learn':[{'kind':'prefer','text':'蓝色背景','aspect':'背景色','quote':'一直喜欢蓝色'}]});tid=r['learned'][0]['id'];c.start('猫咪，背景红色');c.turn({'brief':{'set':[{'aspect':'背景色','value':'红色','source':'user','quote':'背景红色','hard':True}]}});dd=d();dd['prompt']='一只猫坐在蓝色背景前，左侧柔光照来，蓝色与奶白配色，猫在右下方，左侧留白。';dd['decisions'].append({'aspect':'背景色','what':'蓝色背景','source':'history','taste':tid});r=c.turn({'draft':dd});result('history-exact-block','same aspect history blocked',r)
++c=fresh('history-alias','我一直喜欢蓝色');tid=learn_ok(c,{'kind':'prefer','text':'蓝色背景','aspect':'背景色','quote':'一直喜欢蓝色'});c.start('猫咪，背景红色');c.turn({'brief':{'set':[{'aspect':'背景色','value':'红色','source':'user','quote':'背景红色','hard':True}]}});dd=d();dd['prompt']='一只猫坐在蓝色背景前，左侧柔光照来，蓝色与奶白配色，猫在右下方，左侧留白。';dd['decisions'].append({'aspect':'背景色','what':'蓝色背景','source':'history','taste':tid});r=c.turn({'draft':dd});result('history-exact-block','same aspect history blocked',r)
+ dd['decisions'][-1]['aspect']='色彩方案';dd['decisions'].append({'aspect':'背景色','what':'红色背景','source':'user','quote':'背景红色'});r=c.turn({'draft':dd});result('history-alias','alias metadata should not allow blue actual prompt',r);c.close()
+ # MCP direct taste administration no user proof
+ for act in ('edit','forget','purge'):
+- c=fresh('taste-admin-'+act,'我一直喜欢蓝色');r=c.turn({'learn':[{'kind':'prefer','text':'蓝色背景','quote':'一直喜欢蓝色'}]});tid=r['learned'][0]['id'];args={'action':act,'id':tid}
++ c=fresh('taste-admin-'+act,'我一直喜欢蓝色');tid=learn_ok(c,{'kind':'prefer','text':'蓝色背景','quote':'一直喜欢蓝色'});args={'action':act,'id':tid}
+  if act=='edit':args['text']='鲜红色背景'
+  r=c.tool('hex_taste',args);result('taste-admin-'+act,'host-exposed persistent mutation has user authorization gate',r);c.close()
+ # malformed state valid json shapes and invalid json
+@@ -89,8 +92,8 @@
+ def cli(args,stdin=None,py=CLI):
+  p=subprocess.run([py,*args],input=stdin,capture_output=True,text=True,cwd=W,env=env,timeout=10);log({'case':'cli','command':[py,*args],'stdin':stdin,'returncode':p.returncode,'stdout':p.stdout,'stderr':p.stderr});return p
+ for args in [['--help'],['--version'],['start','--help'],['turn','--help'],['status','--help'],['taste','--help'],['guide','--help'],['mcp','--help'],['status'],['guide']]:cli(args)
+-cli(['start','--brief','我一直喜欢蓝色猫咪图片']);cli(['turn','--json',json.dumps({'learn':[{'kind':'prefer','text':'蓝色背景','quote':'一直喜欢蓝色'}]},ensure_ascii=False)]);p=cli(['taste','list']);tid=json.loads(p.stdout)['entries'][0]['id'];cli(['taste','edit',tid,'--text','淡蓝色背景']);cli(['taste','forget',tid]);cli(['taste','list','--all']);cli(['taste','purge',tid]);cli(['turn','--json','{']);cli(['turn'],json.dumps({'user':'中文输入测试','say':'猫咪图片继续。'},ensure_ascii=False));cli(['mcp'],'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n');cli(['--version'],py=str(W/'venv-zip/bin/hexagent'))
++cli(['start','--brief','我一直喜欢蓝色猫咪图片']);cli(['turn','--json',json.dumps({'learn':[{'kind':'prefer','text':'蓝色背景','quote':'一直喜欢蓝色'}]},ensure_ascii=False)]);cli(['turn','--json','{"user":"对"}']);p=cli(['taste','list']);tid=json.loads(p.stdout)['entries'][0]['id'];cli(['taste','edit',tid,'--text','淡蓝色背景']);cli(['taste','forget',tid]);cli(['taste','list','--all']);cli(['taste','purge',tid]);cli(['turn','--json','{']);cli(['turn'],json.dumps({'user':'中文输入测试','say':'猫咪图片继续。'},ensure_ascii=False));cli(['mcp'],'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n');cli(['--version'],py=str(W/'venv-zip/bin/hexagent'))
+ # installed metadata outside source
+-p=subprocess.run([PY,'-c','import hexagent,importlib.metadata as m,json,pathlib;d=m.distribution("hexagent");print(hexagent.__file__);print(json.dumps({"requires":d.requires,"entry_points":[str(e) for e in d.entry_points],"cards":[p.name for p in (pathlib.Path(hexagent.__file__).parent/"knowledge/models").glob("*.json")]},ensure_ascii=False))'],env=env,capture_output=True,text=True,cwd=W);(W/'logs/installed-metadata.log').write_text(p.stdout+p.stderr)
+-(W/'logs/probe-summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2))
++p=subprocess.run([PY,'-c','import hexagent,importlib.metadata as m,json,pathlib;d=m.distribution("hexagent");print(hexagent.__file__);print(json.dumps({"requires":d.requires,"entry_points":[str(e) for e in d.entry_points],"cards":[p.name for p in (pathlib.Path(hexagent.__file__).parent/"knowledge/models").glob("*.json")]},ensure_ascii=False))'],env=env,capture_output=True,text=True,cwd=W);(W/'logs/installed-metadata-a3.log').write_text(p.stdout+p.stderr)
++(W/'logs/probe-summary-a3.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2))
+ print('TOTAL SCENARIOS',len(summary))
+--- harness/extra-v2.py	2026-11-08 23:08:19.020106672 +0900
++++ harness/extra-v2-a3.py	2026-11-08 23:09:13.615225910 +0900
+@@ -1,7 +1,7 @@
+ from pathlib import Path
+-prefix=Path('<探针目录>/harness/probe.py').read_text().split('# Actual transport')[0]
+-prefix=prefix.replace("W/'states'","W/'states-v2'")
+-exec(prefix.replace("LOG=W/'logs/probes.jsonl'", "LOG=W/'logs/extra-probes.jsonl'"))
++prefix=Path('<探针目录>/harness/probe-a3.py').read_text().split('# Actual transport')[0]
++prefix=prefix.replace("W/'states-a3'","W/'states-v2-a3'")
++exec(prefix.replace("LOG=W/'logs/probes-a3.jsonl'", "LOG=W/'logs/extra-probes-a3.jsonl'"))
+ # Three independently scripted host flows. References are deliberately synthetic host-knowledge fixtures, NOT live search.
+ for name,brief,reply,ask,subject,prompt in [
+  ('cinematic','帮我做一个电影感的图','科幻，巨型建筑，横版，通用提示词','更接近冷雨科幻还是干燥荒原？','巨型建筑','无人科幻城市，巨型建筑挤满画面两侧，广告屏冷白侧光照亮雨水，蓝灰主色少量红色强调，低机位仰拍，远处雾气形成纵深。'),
+@@ -13,15 +13,18 @@
+  c.turn({'user':reply,'brief':{'set':[{'aspect':'主体','value':subject,'source':'user','quote':subject}],'unclear':[]},'refs':[{'src':'人工测试视觉对照样例','found_by':'host_knowledge','seen':'none','why':'给这个方案提供光色对照','takeaways':['左侧柔光划分主体与背景']}],'directions':dirs})
+  # cinematic reply lacks giant architecture literal subject: this is intentional checked below
+  dd=d();dd['prompt']=prompt
++ # a3 契约变更：决定必须落进这份提示词——原夹具沿用了猫咪草稿的三条决定，与这三份提示词对不上，这里换成与各自提示词一致的三条
++ L,C,P={'cinematic':('广告屏冷白侧光照亮雨水','蓝灰主色少量红色强调','低机位仰拍'),'poster':('左侧清晨柔光照过木墙','奶白暖棕配浅绿色','屋子占画面下半部'),'car':('左侧长条柔光勾出轮廓','银灰车身与淡蓝天空','低机位三分之四前侧视角')}[name]
++ dd['decisions']=[{'aspect':'光','what':L,'source':'hex','why':'测试夹具：光的决定'},{'aspect':'色调','what':C,'source':'hex','why':'测试夹具：色的决定'},{'aspect':'构图','what':P,'source':'hex','why':'测试夹具：构图决定'}]
+  pick=c.turn({'user':'第一个，但请按我的主题调整','pick':{'direction':1,'quote':'第一个'},'draft':dd})
+  r=c.turn({'user':'确认'});result('flow-'+name,'scripted tailored clarification/directions/draft/confirmation',{'draft_ok':pick.get('ok'),'delivery':bool(r.get('delivery')),'errors':pick.get('errors')});c.close()
+ # Generation tickets only: no adapter, no network, no real generation, NO_GEN remains set.
+ BASE['HEX_ALLOW_GEN']='1'
+ c=fresh('ticket-same-confirm','猫咪图片',caps=['generate']);c.turn({'draft':d()});r=c.turn({'user':'确认，出2张'});result('ticket-same-confirm','require separate subsequent generation request per host rules',{'generation':r.get('generation'),'confirmed':bool(c.state()['confirmed']),'HEX_NO_GEN':c.env['HEX_NO_GEN']});c.close();BASE.pop('HEX_ALLOW_GEN')
+ # Genuine withdrawal and conflict update with explicit user words
+-c=fresh('withdrawal-positive','我一直喜欢蓝色');r=c.turn({'learn':[{'kind':'prefer','text':'蓝色背景','quote':'一直喜欢蓝色'}]});tid=r['learned'][0]['id'];r=c.turn({'user':'删除蓝色背景那条口味','forget':[{'taste':tid,'quote':'删除蓝色背景那条口味'}]});c.start('猫咪图片');st=c.tool('hex_status',{});result('withdrawal-positive','withdrawn entry not resurfaced',{'forgotten':r.get('forgotten'),'taste':st.get('taste')});c.close()
++c=fresh('withdrawal-positive','我一直喜欢蓝色');tid=learn_ok(c,{'kind':'prefer','text':'蓝色背景','quote':'一直喜欢蓝色'});r=c.turn({'user':'删除蓝色背景那条口味','forget':[{'taste':tid,'quote':'删除蓝色背景那条口味'}]});c.start('猫咪图片');st=c.tool('hex_status',{});result('withdrawal-positive','withdrawn entry not resurfaced',{'forgotten':r.get('forgotten'),'taste':st.get('taste')});c.close()
+ # Malformed args for all tools + transport recovery; guide schema is unconstrained to extras but arguments must object.
+ for tool,args in [('hex_status',{'session':[]}),('hex_taste',{'action':'list','all':[]}),('hex_guide',[]),('hex_start',{'brief':[]}),('hex_turn',{'payload':{'directions':17}})]:
+  c=fresh('extra-malformed-'+tool);r=c.tool(tool,args);result(c.name,'structured error or schema rejection, not crash',r);c.close()
+ c=fresh('parse-recovery');c.p.stdin.write('{broken\n');c.p.stdin.flush();r=json.loads(c.p.stdout.readline());log({'case':'parse-recovery','request_raw':'{broken','response':r});r2=c.rpc('ping');result('parse-recovery','parse error then server remains healthy',{'parse_error':r.get('error'),'ping':r2});c.close()
+-(W/'logs/extra-summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2))
++(W/'logs/extra-summary-a3.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2))
+--- harness/model-probes.py	2026-11-08 23:08:19.020254813 +0900
++++ harness/model-probes-a3.py	2026-11-08 23:08:52.298378762 +0900
+@@ -1,9 +1,14 @@
+ from pathlib import Path
+-prefix=Path('<探针目录>/harness/probe.py').read_text().split('# Actual transport')[0]
+-prefix=prefix.replace("LOG=W/'logs/probes.jsonl'", "LOG=W/'logs/model-probes.jsonl'").replace("W/'states'","W/'states-model'")
++prefix=Path('<探针目录>/harness/probe-a3.py').read_text().split('# Actual transport')[0]
++prefix=prefix.replace("LOG=W/'logs/probes-a3.jsonl'", "LOG=W/'logs/model-probes-a3.jsonl'").replace("W/'states-a3'","W/'states-model-a3'")
+ exec(prefix)
++EN_AT=['soft window light from the left','warm brown and cream palette','cat in the lower right with empty space on the left']
++def en(dd):
++ # a3 契约变更：英文提示词里，每条中文决定要用 at 指出它在最终提示词里的原文片段
++ for x,a in zip(dd['decisions'],EN_AT):x['at']=a
++ return dd
+ for i,brief in enumerate(['不要用 Midjourney，我用即梦，画一只猫','之前用 Midjourney，现在换成即梦，画一只猫','用即梦，不要用 Midjourney，画一只猫']):
+  c=fresh('model-negation-'+str(i),brief);r=c.tool('hex_status',{});dd=d();dd['model']='seedream';r2=c.turn({'draft':dd});result(c.name,'bind currently selected 即梦, not rejected old model',{'understood':r.get('understood'),'draft_ok':r2.get('ok'),'errors':r2.get('errors')});c.close()
+-c=fresh('positive-avoid-dropped','用 Nano Banana，画猫咪，不要人物');dd=d();dd['model']='nano-banana';dd['prompt']='A cat sitting on a wooden table, soft window light from the left, warm brown and cream palette, cat in the lower right with empty space on the left.';dd['avoid']=['人物'];r=c.turn({'draft':dd});result(c.name,'hard exclusion must survive rendered prompt',r);c.close()
+-c=fresh('flux-avoid-dropped','用 FLUX，画猫咪，不要人物');dd=d();dd['model']='flux';dd['prompt']='A cat sitting on a wooden table, soft window light from the left, warm brown and cream palette, cat in the lower right with empty space on the left.';dd['avoid']=['人物'];r=c.turn({'draft':dd});result(c.name,'hard exclusion must survive final prompt as positive equivalent',r);c.close()
+-(W/'logs/model-summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2))
++c=fresh('positive-avoid-dropped','用 Nano Banana，画猫咪，不要人物');dd=d();dd['model']='nano-banana';dd['prompt']='A cat sitting on a wooden table, soft window light from the left, warm brown and cream palette, cat in the lower right with empty space on the left.';dd['avoid']=['人物'];r=c.turn({'draft':en(dd)});result(c.name,'hard exclusion must survive rendered prompt',r);c.close()
++c=fresh('flux-avoid-dropped','用 FLUX，画猫咪，不要人物');dd=d();dd['model']='flux';dd['prompt']='A cat sitting on a wooden table, soft window light from the left, warm brown and cream palette, cat in the lower right with empty space on the left.';dd['avoid']=['人物'];r=c.turn({'draft':en(dd)});result(c.name,'hard exclusion must survive final prompt as positive equivalent',r);c.close()
++(W/'logs/model-summary-a3.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2))

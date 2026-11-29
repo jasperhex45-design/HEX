@@ -1,0 +1,80 @@
+[
+ {
+  "cmd": "start",
+  "brief": "做一张城市夜景海报",
+  "caps": "",
+  "host": "Claude Opus 5.5（脚本化模拟；用户为模拟）"
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "我以后都喜欢冷一点的色调",
+   "learn": [
+    {
+     "kind": "prefer",
+     "text": "冷色调",
+     "quote": "我以后都喜欢冷一点的色调"
+    }
+   ]
+  }
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "对"
+  }
+ },
+ {
+  "cmd": "taste",
+  "args": [
+   "list"
+  ]
+ },
+ {
+  "cmd": "start",
+  "brief": "再做一张城市夜景海报",
+  "caps": "",
+  "host": "Claude Opus 5.5（脚本化模拟；用户为模拟）"
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "其实那个冷色调只是那阵子的想法",
+   "forget": [
+    {
+     "taste": "t-728ffb",
+     "quote": "其实那个冷色调只是那阵子的想法"
+    }
+   ]
+  }
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "对，删掉"
+  }
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "user": "这次我喜欢暖黄路灯，不过只是这次，不要记成长期口味",
+   "memory_scope": {
+    "session_only": true,
+    "quote": "只是这次，不要记成长期口味"
+   }
+  }
+ },
+ {
+  "cmd": "turn",
+  "payload": {
+   "learn": [
+    {
+     "kind": "prefer",
+     "text": "暖黄路灯",
+     "quote": "这次我喜欢暖黄路灯"
+    }
+   ]
+  },
+  "expect_ok": false
+ }
+]

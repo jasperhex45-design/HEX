@@ -1,0 +1,7 @@
+{
+  "name": "hex-agent",
+  "version": "1.0.0a9.dev23",
+  "description": "HEX visual creation orchestrator plugin for Claude Code: ask model-or-prompt first, director composition composer, real-image verification, persistent taste memory, and self-iteration.",
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills"
+}

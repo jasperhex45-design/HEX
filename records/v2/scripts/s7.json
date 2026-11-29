@@ -1,0 +1,8 @@
+[
+ {
+  "cmd": "start",
+  "brief": "再帮我做一张手机壁纸，这次想要海边",
+  "caps": "search,open",
+  "host": "Claude Opus 5.5（本会话）"
+ }
+]

@@ -1,0 +1,75 @@
+{
+ "id": "krea2",
+ "label": "Krea 2（本地 ComfyUI）",
+ "aliases": [
+  "krea2",
+  "krea 2",
+  "krea-2",
+  "krea"
+ ],
+ "language": "en",
+ "negative": "none",
+ "ratio": "note",
+ "text_in_image": "unknown",
+ "writing": [
+  "英文自然语言长句，越具体越好：主体 → 动作 → 机位/景别 → 光 → 色 → 媒介。",
+  "机位可以直接写 extreme low-angle close-up、high-angle wide perspective、dynamic tilted framing。",
+  "改光时主体那几句不动，只换写光的那一句。"
+ ],
+ "note": "box-opt 新增（未在本机验证）：写法要点转述自 krea-ai/krea-2 官方 prompting.md 与示例（Apache-2.0，craft KB S6）；尺寸、步数这类参数以本机工作流为准。",
+ "facts": [
+  {
+   "field": "writing",
+   "claim": "自然语言，提示越长越细效果越好",
+   "status": "secondary",
+   "source": "krea-ai/krea-2 prompting.md（S6，craft KB 转述）",
+   "checked": "2026-11-11"
+  },
+  {
+   "field": "camera",
+   "claim": "官方示例直接写机位短语，模型能照做",
+   "status": "secondary",
+   "source": "krea-ai/krea-2 示例（S6）",
+   "checked": "2026-11-11"
+  }
+ ],
+ "verification": "partial",
+ "ratio_param": false,
+ "listed": false,
+ "params": {
+  "wallpaper_min": "1920x1080",
+  "note": "客户实测 s2 用 1280×720 出电脑壁纸偏糊；不够大就出完放大（未验证具体步数/cfg，按工作流默认）"
+ },
+ "craft": {
+  "structure": [
+   "英文长句：subject, action, camera, light, palette, medium"
+  ],
+  "length": "长",
+  "good_at": [
+   "机位、景别照写照做"
+  ],
+  "weak_at": [
+   "画面文字未核实"
+  ],
+  "tips": [
+   "写之前先想 2–3 种媒介/光，选一种再写",
+   "忠于用户原话，已经很细的只轻修",
+   "不写 masterpiece/8K/best quality",
+   "要渲染的字放引号里（海报字仍由程序排）"
+  ],
+  "skeleton": "<medium and style first (e.g. 35mm color negative photograph)>. <subject doing one specific action, in a specific place>. <composition: where the subject sits, what fills each edge, where the empty area is>. <light in its own sentence: the real source, direction, hardness, shadows>. <texture and one accent colour on a named object>.",
+  "design_to_prompt_template": {
+   "principle": "模板只给 5 句式英文镜头结构（60–150 词），先把 HEX 设计决定定死，再按五槽位逐句落地；做二采精修时锁住主光与质感槽位。",
+   "slots": [
+    "① 媒介与光学基底（如 35mm color negative photograph / Hasselblad medium-format）",
+    "② 真实地点 + 主体具体动作相位与穿搭材质细节",
+    "③ 精确机位短语 + 景别 + 主体落点、四边前景/边缘元素与负空间留白",
+    "④ 动机光源独立成句（真实光源、方向、软硬、阴影色相与高光奶油滚落）",
+    "⑤ 皮肤/织物微观肌理、自然眼神光 + 点名某物件上的唯一强调色"
+   ]
+  },
+  "status": "official",
+  "note": "dev15：按 krea-ai/krea-2 docs/prompting.md 与 expansion.txt 改写（2026-11-12 取）。",
+  "words": "英文 60–150 个词（Krea 2 官方样例长度）"
+ }
+}

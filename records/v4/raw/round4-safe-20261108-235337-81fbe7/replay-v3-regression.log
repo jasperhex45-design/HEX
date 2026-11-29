@@ -1,0 +1,15 @@
+✓ s1.jsonl：8 次调用已重放
+✓ s2.jsonl：4 次调用已重放
+✗ s3.jsonl 第 3 次调用不一致：{"retry": [null, {"keep": ["user"], "fix": ["draft", "turn"]}]}
+… s3.jsonl：6 次调用已重放
+… s4.jsonl：4 次调用已重放
+… s5.jsonl：6 次调用已重放
+… s6.jsonl：2 次调用已重放
+… s7.jsonl：1 次调用已重放
+✗ s8.jsonl 第 2 次调用不一致：{"retry": [null, {"keep": ["brief"], "fix": ["learn"], "brief_set_ok": [0, 1], "brief_set_fix": []}]}
+… s8.jsonl：9 次调用已重放
+✗ s9.jsonl 第 2 次调用不一致：{"retry": [null, {"keep": ["brief"], "fix": ["refs"], "brief_set_ok": [0, 1, 2], "brief_set_fix": []}]}
+… s9.jsonl：5 次调用已重放
+… s10-mcp.jsonl：9 次调用已重放
+3 处不一致
+exit=1

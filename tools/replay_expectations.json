@@ -1,0 +1,96 @@
+[
+ {
+  "record": "records/v4/raw/round4-safe-20261108-235337-81fbe7/s5.jsonl",
+  "call": 3,
+  "field": "errors",
+  "old_sha256": "c7b3b1446dcda526191d6404fd881d5e71a892d29ae1889ac514ff5a1c43254c",
+  "new": [
+   "caps_update：generate 不能中途加（这是设计上的限制，不要绕过）。要出图就新开一个带 generate 的会话：hex_status {handoff:true} 拿到交接包，hex_start 时带 handoff_from；新会话要重新展示、重新确认、再说张数",
+   "refs[0].seen=image：本会话没有声明 see 能力，不能声称看过（如果宿主这一轮起能看图了——比如用户发来了图片附件——在同一个 turn 里加 caps_update: {\"add\":[\"see\"],\"why\":\"…\"}）"
+  ],
+  "change": "C8",
+  "reason": "拒收文字补上了交接方法（C8）"
+ },
+ {
+  "record": "records/v5/round5-safe-20261109-004405-ebb8df/s1.jsonl",
+  "call": 1,
+  "field": "how_to_fix",
+  "old_sha256": "d63c2b673a6bd27c415643e45ef7817e8b44acb825174d3b2279db812e8d718f",
+  "new": "这里只读，不改。按每一行的 needs_user_confirm_to_move_out 处理：false 的（本轮新抽出、还没在任何展示过的草稿里当画面要求生效过），宿主可以直接在下一次 hex_turn 里用 brief.classify 归类（domain + kind + why，不需要 confirm_quote），归类结果会显示在下一版草稿里给用户看；true 的（旧版本留下的，或已经在展示过的草稿里生效过），要先把理由给用户看，用户同意后带 confirm_quote（他这一轮的原话），或者不带 confirm_quote，让 HEX 先问用户。两种情况 HEX 都会留下更正前后的记录。",
+  "change": "A7-HOWTO",
+  "reason": "legacy_report 通用说明与逐行同意规则一致（a7 第 3 项）"
+ },
+ {
+  "record": "records/v5/round5-safe-20261109-004405-ebb8df/s1.jsonl",
+  "call": 4,
+  "field": "user_text",
+  "old_sha256": "87eacba9497b2bb34ea5d91a0005423b12841c47acb7e03c86138bd5aa1fd68c",
+  "new": "按你说的，把流程说明移到了提示词外面；提示词里只剩画面内容。\n【提示词】（通用写法）\n竖版4:5汽车海报，方向「空山藏锋」，主体为清楚可辨的蔚来 EP9，真实摄影质感的东方意境，不是把车贴进水墨画里，不要普通的汽车广告。完整车身置于下半部略偏右，占画面宽度68–72%，车头朝左，克制的前侧三分之四视角，避免夸张广角；上方35–40%为疏朗淡天空与低反差远山，山脊避开车顶和尾翼。保持低矮车头、细长前灯、前唇、隆起前轮拱、紧凑弧形座舱、长轴距与侧面黑色通道的EP9识别特征；轮距与轮拱透视一致，尾翼翼面及可见连接结构可信，遮挡处不凭空增加支架或机械细节。车停在临水宽阔平整、具备承重和驶入空间的深灰石台上，四轮接地关系可信，近侧轮胎接触阴影清楚，远侧轮按真实遮挡呈现，不强求四轮同时可见；底盘下有扎实阴影，轮胎不浸水。水面仅在岸台外侧窄幅出现，反射服从位置与视角。侧后方云隙大面积柔光，前侧轻补，连续肩线高光和轮拱明暗塑造体积，车身中间调清楚。低饱和冷蓝灰车漆、中性深灰石台、冷青灰水面、淡灰白天空；近景黑位稳，远山两三层逐层变浅，雾带仅横铺远处谷底，不遮车身，整体安静克制但不灰蒙平淡。山水和留白衬托车辆，以留白、远近层次和雾的分布建立空间，不要照搬某位摄影师的个人风格。无标题、无书法、无额外文字。画面中不出现：标题、书法、水墨拼贴、夸张广角、车轮悬浮、虚构尾翼支架、整图灰雾。\n【模型】提示词按通用写法；出图途径是你说的「Codex 自带的生图能力」，它底层用哪个模型 HEX 不知道，不需要你再提供\n【出图方式】你说的「Codex 自带的生图能力」（HEX 不知道它底层用的是哪个模型，提示词按上面标的写法）\n【参考附件】单独附上，不要粘进提示词（用途是宿主写的说明，HEX 不核实）：\n- [r5] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-02.jpg：核对侧面比例\n- [r8] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-15.jpg：核对车头、座舱和轮拱\n- [r9] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-16.jpg：补充尾翼轮廓\n- [r6] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-13.jpg：只看局部材质\n- [r7] https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Mist_over_Tasman_Lake.png/1280px-Mist_over_Tasman_Lake.png?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org：只借山水的空间组织\n【流程与说明】不属于画面，不要复制进生图工具：\n- 记忆范围：「不要把它记成长期口味」（你说的）\n- 参考附件的用法：「不要求一张照片把所有细节都拍全」（你说的）\n- 来源与披露：EP9 参考来自 NIO 官方页面的图库 JPG，拍摄方式未验证，不冒充实拍\n- 出图/暂不生成：这一版只是待确认稿，本轮不生成\n【我替你定的】\n- 侧后方云隙大面积柔光，前侧轻补（保留上一版已获认可的光线）\n- 低饱和冷蓝灰车漆、中性深灰石台、冷青灰水面（保留上一版已获认可的配色）\n- 完整车身置于下半部略偏右，占画面宽度68–72%（保留上一版主体大小与构图）\n没问题请单独回「确认」；想改哪里直接说。",
+  "change": "C10+A7-ATT",
+  "reason": "出图途径已知时不再请用户报模型（C10）；附件行加上参考编号，标题注明用途是宿主写的（a7 第 1、5 项）"
+ },
+ {
+  "record": "records/v5/round5-safe-20261109-004405-ebb8df/s1.jsonl",
+  "call": 4,
+  "field": "warnings",
+  "old_sha256": "7590c4c361cace0df729da20f2e47171073250daefcc093080cd43e22a79269c",
+  "new": [
+   "参考 r8 的来源改了，但 why 还是旧文字（「用户本轮附上此前已选取的官方图片；来源页https://www.nio.com/ep9；拍摄方式未验证」）：如果它描述了旧来源，按 id 再提交一次新的 why；核对过不用改就写 keep_why: true",
+   "参考 r9 的来源改了，但 why 还是旧文字（「用户本轮附上此前已选取的官方图片；来源页https://www.nio.com/ep9；拍摄方式未验证」）：如果它描述了旧来源，按 id 再提交一次新的 why；核对过不用改就写 keep_why: true",
+   "文字自检（不代表画面效果）：像关键词堆砌：多数模型更吃完整句子，删掉不服务于意图的词"
+  ],
+  "change": "C9",
+  "reason": "新增“来源改了但 why 没改”的提醒（C9）"
+ },
+ {
+  "record": "records/v5/round5-safe-20261109-004405-ebb8df/s2.jsonl",
+  "call": 1,
+  "field": "warnings",
+  "old_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "new": [
+   "参考 r8 的来源改了，但 why 还是旧文字（「用户本轮附上此前已选取的官方图片；来源页https://www.nio.com/ep9；拍摄方式未验证」）：如果它描述了旧来源，按 id 再提交一次新的 why；核对过不用改就写 keep_why: true",
+   "参考 r9 的来源改了，但 why 还是旧文字（「用户本轮附上此前已选取的官方图片；来源页https://www.nio.com/ep9；拍摄方式未验证」）：如果它描述了旧来源，按 id 再提交一次新的 why；核对过不用改就写 keep_why: true"
+  ],
+  "change": "C9",
+  "reason": "新增“来源改了但 why 没改”的提醒（C9）"
+ },
+ {
+  "record": "records/v5/round5-safe-20261109-004405-ebb8df/s2.jsonl",
+  "call": 3,
+  "field": "user_text",
+  "old_sha256": "87eacba9497b2bb34ea5d91a0005423b12841c47acb7e03c86138bd5aa1fd68c",
+  "new": "按你说的，把流程说明移到了提示词外面；提示词里只剩画面内容。\n【提示词】（通用写法）\n竖版4:5汽车海报，方向「空山藏锋」，主体为清楚可辨的蔚来 EP9，真实摄影质感的东方意境，不是把车贴进水墨画里，不要普通的汽车广告。完整车身置于下半部略偏右，占画面宽度68–72%，车头朝左，克制的前侧三分之四视角，避免夸张广角；上方35–40%为疏朗淡天空与低反差远山，山脊避开车顶和尾翼。保持低矮车头、细长前灯、前唇、隆起前轮拱、紧凑弧形座舱、长轴距与侧面黑色通道的EP9识别特征；轮距与轮拱透视一致，尾翼翼面及可见连接结构可信，遮挡处不凭空增加支架或机械细节。车停在临水宽阔平整、具备承重和驶入空间的深灰石台上，四轮接地关系可信，近侧轮胎接触阴影清楚，远侧轮按真实遮挡呈现，不强求四轮同时可见；底盘下有扎实阴影，轮胎不浸水。水面仅在岸台外侧窄幅出现，反射服从位置与视角。侧后方云隙大面积柔光，前侧轻补，连续肩线高光和轮拱明暗塑造体积，车身中间调清楚。低饱和冷蓝灰车漆、中性深灰石台、冷青灰水面、淡灰白天空；近景黑位稳，远山两三层逐层变浅，雾带仅横铺远处谷底，不遮车身，整体安静克制但不灰蒙平淡。山水和留白衬托车辆，以留白、远近层次和雾的分布建立空间，不要照搬某位摄影师的个人风格。无标题、无书法、无额外文字。画面中不出现：标题、书法、水墨拼贴、夸张广角、车轮悬浮、虚构尾翼支架、整图灰雾。\n【模型】提示词按通用写法；出图途径是你说的「Codex 自带的生图能力」，它底层用哪个模型 HEX 不知道，不需要你再提供\n【出图方式】你说的「Codex 自带的生图能力」（HEX 不知道它底层用的是哪个模型，提示词按上面标的写法）\n【参考附件】单独附上，不要粘进提示词（用途是宿主写的说明，HEX 不核实）：\n- [r5] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-02.jpg：核对侧面比例\n- [r8] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-15.jpg：核对车头、座舱和轮拱\n- [r9] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-16.jpg：补充尾翼轮廓\n- [r6] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-13.jpg：只看局部材质\n- [r7] https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Mist_over_Tasman_Lake.png/1280px-Mist_over_Tasman_Lake.png?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org：只借山水的空间组织\n【流程与说明】不属于画面，不要复制进生图工具：\n- 记忆范围：「不要把它记成长期口味」（你说的）\n- 参考附件的用法：「不要求一张照片把所有细节都拍全」（你说的）\n- 来源与披露：EP9 参考来自 NIO 官方页面的图库 JPG，拍摄方式未验证，不冒充实拍\n- 出图/暂不生成：这一版只是待确认稿，本轮不生成\n【我替你定的】\n- 侧后方云隙大面积柔光，前侧轻补（保留上一版已获认可的光线）\n- 低饱和冷蓝灰车漆、中性深灰石台、冷青灰水面（保留上一版已获认可的配色）\n- 完整车身置于下半部略偏右，占画面宽度68–72%（保留上一版主体大小与构图）\n没问题请单独回「确认」；想改哪里直接说。",
+  "change": "C10+A7-ATT",
+  "reason": "出图途径已知时不再请用户报模型（C10）；附件行加上参考编号，标题注明用途是宿主写的（a7 第 1、5 项）"
+ },
+ {
+  "record": "records/v5/round5-safe-20261109-004405-ebb8df/s4.jsonl",
+  "call": 2,
+  "field": "warnings",
+  "old_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "new": [
+   "参考 r8 的来源改了，但 why 还是旧文字（「用户本轮附上此前已选取的官方图片；来源页https://www.nio.com/ep9；拍摄方式未验证」）：如果它描述了旧来源，按 id 再提交一次新的 why；核对过不用改就写 keep_why: true",
+   "参考 r9 的来源改了，但 why 还是旧文字（「用户本轮附上此前已选取的官方图片；来源页https://www.nio.com/ep9；拍摄方式未验证」）：如果它描述了旧来源，按 id 再提交一次新的 why；核对过不用改就写 keep_why: true"
+  ],
+  "change": "C9",
+  "reason": "新增“来源改了但 why 没改”的提醒（C9）"
+ },
+ {
+  "record": "records/v6/round6-safe-20261109-112902-6bb644/s1.jsonl",
+  "call": 1,
+  "field": "how_to_fix",
+  "old_sha256": "d63c2b673a6bd27c415643e45ef7817e8b44acb825174d3b2279db812e8d718f",
+  "new": "这里只读，不改。按每一行的 needs_user_confirm_to_move_out 处理：false 的（本轮新抽出、还没在任何展示过的草稿里当画面要求生效过），宿主可以直接在下一次 hex_turn 里用 brief.classify 归类（domain + kind + why，不需要 confirm_quote），归类结果会显示在下一版草稿里给用户看；true 的（旧版本留下的，或已经在展示过的草稿里生效过），要先把理由给用户看，用户同意后带 confirm_quote（他这一轮的原话），或者不带 confirm_quote，让 HEX 先问用户。两种情况 HEX 都会留下更正前后的记录。",
+  "change": "A7-HOWTO",
+  "reason": "legacy_report 通用说明与逐行同意规则一致（a7 第 3 项）"
+ },
+ {
+  "record": "records/v6/round6-safe-20261109-112902-6bb644/s1.jsonl",
+  "call": 3,
+  "field": "user_text",
+  "old_sha256": "1f67f38b607629239decccd27ea090fe84c6d52285f7e9c041522a4cf3c85211",
+  "new": "（合成）按评价收小主体、抬高机位的新一版，待确认。\n【提示词】（通用写法）\n竖版4:5东方意境汽车海报，真实摄影质感，清晰可辨的蔚来 EP9。完整车身位于画面下半部略偏右，车头向左，前侧三分之四视角，车约占画宽50–55%，机位抬高到约1.7–1.9米，略俯视、等效65–80mm，自然透视，车身四周留有空间。低矮车头、细长前灯、前唇、隆起前轮拱、紧凑弧形座舱、长轴距、侧面黑色空气通道和尾翼结构可信，可见连接连续，遮挡处符合真实结构与透视。冷蓝灰车漆，细腻金属反射，肩线高光连续，轮拱体积清楚。车辆停在临水宽阔平整的深灰石台，石台有承重厚度与驶入空间；轮胎可信接地，近侧轮胎接触阴影明确，底盘下阴影扎实，远侧轮符合真实遮挡，轮胎不浸水。水面仅在石台外缘窄幅出现，倒影服从位置与视角。侧后方柔光和前侧轻补，车身中间调清楚，近景黑位稳。背景为两三层疏密有节奏的远山与远处横雾，山体错落且留有间隙，随距离增加逐层变淡；雾留在远处谷底，不遮挡车辆，山脊避开车顶与尾翼。上方约40%为干净克制的天空留白，淡而平缓的明度变化，极少云纹。低饱和冷青灰水面与中性深灰石台统一色调，用疏密、虚实与空气透视形成东方意境。无标题无书法，无额外文字；不出现雪峰、绿色山坡或铺满天空的细碎云纹，不做水墨拼贴，避免夸张广角、悬浮车轮和整图灰雾。\n【模型】提示词按通用写法；出图途径是你说的「使用 Codex 自带生图途径和通用提示词即可」，它底层用哪个模型 HEX 不知道，不需要你再提供\n【出图方式】你说的「使用 Codex 自带生图途径和通用提示词即可」（HEX 不知道它底层用的是哪个模型，提示词按上面标的写法）\n【参考附件】单独附上，不要粘进提示词（用途是宿主写的说明，HEX 不核实）：\n- [r1] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-05.jpg：官方 gallery05：核对侧面轮廓、座舱、轮距与侧通道。\n- [r2] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-15.jpg：官方 gallery15：核对前灯、前唇、轮拱与可见尾翼。\n- [r3] https://cdn-udp-public.eu.nio.com/www-nio/cdn-static/mynio/nextjs/images/ep9/gallery-detail/ep9-detail-gallery-16.jpg：官方 gallery16：核对后部与尾翼可见结构，不能证明隐藏连接。\n- [r4] https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Mist_over_Tasman_Lake.png/1280px-Mist_over_Tasman_Lake.png?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org：仅借山体空间层次与远处横雾，不沿用雪峰绿坡。\n【流程与说明】不属于画面，不要复制进生图工具：\n- 记忆范围：「这次反馈和选择只适用本张,不记成长期口味」（你说的）\n- 出图/暂不生成：「现在不生成」（你说的）\n- 确认门槛：「等我下一条单独确认后再讨论出一张」（你说的）\n- 宿主的工作方式：「已有方案,不必重新发散方向」（你说的）\n- 参考附件的用法：四张参考互补已足够推进本稿，隐藏尾翼连接仍未核实（我的说明，不是你的原话）\n- 评审/验收的说法：「不要因为背景改好了就说全部通过」（你说的）\n【我替你定的】\n- 车约占画宽50–55%（按代理评价“车还是偏大”收小主体）\n【按你说的】\n- 侧后方柔光和前侧轻补（你说：「侧后方柔光和前侧轻补」）\n- 冷蓝灰车漆（你说：「冷蓝灰车漆」）\n没问题请单独回「确认」；想改哪里直接说。",
+  "change": "A7-ATT",
+  "reason": "附件行加上参考编号，标题注明用途是宿主写的（a7 第 1、5 项）"
+ }
+]

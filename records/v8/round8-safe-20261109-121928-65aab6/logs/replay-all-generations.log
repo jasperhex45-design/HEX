@@ -1,0 +1,55 @@
+✓ s1.jsonl：8 次调用已重放（记录版本 a3）
+✓ s2.jsonl：4 次调用已重放（记录版本 a3）
+✓ s3.jsonl：6 次调用已重放（记录版本 a3）
+✓ s4.jsonl：4 次调用已重放（记录版本 a3）
+✓ s5.jsonl：6 次调用已重放（记录版本 a3）
+✓ s6.jsonl：2 次调用已重放（记录版本 a3）
+✓ s7.jsonl：1 次调用已重放（记录版本 a3）
+✓ s8.jsonl：9 次调用已重放（记录版本 a3）
+✓ s9.jsonl：5 次调用已重放（记录版本 a3）
+✓ s10-mcp.jsonl：9 次调用已重放（记录版本 a3）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-khfftn7s，未删除）
+全部一致
+✓ s1.jsonl：6 次调用已重放（记录版本 a4）
+✓ s2.jsonl：5 次调用已重放（记录版本 a4）
+✓ s4.jsonl：9 次调用已重放（记录版本 a4）
+✓ s5.jsonl：4 次调用已重放（记录版本 a4）
+✓ s6.jsonl：6 次调用已重放（记录版本 a4）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-52qiib1v，未删除）
+全部一致
+✓ s3-from-a3-synthetic.jsonl：5 次调用已重放（记录版本 a4）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-029lkr8z，未删除）
+全部一致
+✓ s1.jsonl：4 次调用已重放（记录版本 a5）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-kkezxhal，未删除）
+全部一致
+✓ s2.jsonl：3 次调用已重放（记录版本 a5）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-tra4qj4n，未删除）
+全部一致
+✓ s4.jsonl：2 次调用已重放（记录版本 a5）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-ifuf3x1w，未删除）
+全部一致
+✓ s3.jsonl：3 次调用已重放（记录版本 a5）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-fibl8m33，未删除）
+全部一致
+✓ s1.jsonl：3 次调用已重放（记录版本 a6）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-d2g2skyy，未删除）
+全部一致
+✓ s2b.jsonl：5 次调用已重放（记录版本 a6）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-s33e7cq_，未删除）
+全部一致
+✓ s2.jsonl：2 次调用已重放（记录版本 a6）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-36wrnezw，未删除）
+全部一致
+✓ s1.jsonl：3 次调用已重放（记录版本 a7）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-xjhpprn6，未删除）
+全部一致
+✓ s2.jsonl：3 次调用已重放（记录版本 a7）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-s0gx_owo，未删除）
+全部一致
+✓ s1.jsonl：6 次调用已重放（记录版本 a8）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-jsyof2by，未删除）
+全部一致
+✓ s2.jsonl：5 次调用已重放（记录版本 a8）
+（重放用的数据目录保留在 /home/claude/round8-20261109-120644-607fe7/tmp/tmpdir-d5149230/hex-replay-t2gurhws，未删除）
+全部一致

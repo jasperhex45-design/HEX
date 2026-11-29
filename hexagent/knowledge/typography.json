@@ -1,0 +1,53 @@
+{
+  "version": "1.3-dev22",
+  "license_guard": "STRICT FREE-FOR-COMMERCIAL ONLY（100% SIL OFL 1.1 免费商用无版权开源字体；严禁混入微软雅黑/方正/Georgia/Bahnschrift等任何闭源版权字体）",
+  "note": "HEX 19 款 SIL OFL 1.1 免费商用设计字体库 + 自由看图排版原则（支持克制瑞士画廊与「不平衡·扭曲变形·乱中有序」高张力先锋实验）。",
+  "workflow": [
+    "1. 底图与文字解耦：模型出极净无字底图，预留真实空间承载面（仅霓虹/石刻/车身涂装等物理材质文字由模型直出）。",
+    "2. 睁眼看底图（Vision Analysis）：读出底图真实暗区、主导斜线角度、透视平面与主体轮廓。",
+    "3. 现场定制 HTML/CSS/SVG：从 19 款免费商用字体中挑 1–2 款，按本次 LookDev 调性自由编写专属叠加层（支持 3D 透视地面融合、画框色块重构、极端拉伸变形碰撞、反相切割与动态错位切片），通过 tools/typeset_poster.py --html-file 渲染。",
+    "4. 视觉自查微调（Self-Critique Loop）：用 read_file 检查渲染成品并直接改 CSS 秒级重渲，直到视觉张力与危险平衡感完全成立。"
+  ],
+  "principles": [
+    "版权零风险红线：所有字体文件必须来自 D:\\hex\\data\\fonts 中经过核验的 19 个 SIL OFL 1.1 免费商用开源字体。",
+    "打破照片贴字幕思维：文字可以进入 3D 透视空间、做画廊色块重构、或通过极端拉伸变形、反相穿透与动态切片在不平衡中建立危险的平衡感（乱中有序）。",
+    "拒绝瞎子固定模板：字组位置、角度、变形与对齐轴线必须从当前底图的真实空间关系生长出来。"
+  ],
+  "font_voices": {
+    "extended_avantgarde": {
+      "label": "超宽速度 / 先锋怪诞变异（SIL OFL 1.1 免费商用）",
+      "license": "SIL OFL 1.1",
+      "files": ["Unbounded-VF.ttf", "Syne-VF.ttf", "SpaceGrotesk-VF.ttf", "BricolageGrotesque-VF.ttf"],
+      "css_family": "'HexUnbounded', 'HexSyne', 'HexSpaceGrotesk', 'HexBricolage', sans-serif",
+      "when": "跑车性能、先锋不平衡张力、极端拉伸变形与现代工业设计"
+    },
+    "brutalist_condensed": {
+      "label": "暴力粗黑与高窄冲击体（SIL OFL 1.1 免费商用）",
+      "license": "SIL OFL 1.1",
+      "files": ["Anton-Regular.ttf", "BebasNeue-Regular.ttf", "Oswald-VF.ttf"],
+      "css_family": "'HexAnton', 'HexBebas', 'HexOswald', sans-serif",
+      "when": "巨字裁切出血、极端竖向拉伸、图字空间咬合、强冲击杂志封面"
+    },
+    "high_fashion_serif": {
+      "label": "高定强反差与高瘦时尚衬线（SIL OFL 1.1 免费商用）",
+      "license": "SIL OFL 1.1",
+      "files": ["BodoniModa-VF.ttf", "BodoniModa-Italic-VF.ttf", "InstrumentSerif-Regular.ttf", "InstrumentSerif-Italic.ttf", "CormorantGaramond-VF.ttf", "CormorantGaramond-Italic.ttf"],
+      "css_family": "'HexBodoni', 'HexInstrument', 'HexCormorant', serif",
+      "when": "高定时尚杂志、高反差斜体与粗黑无衬线剧烈碰撞、克制画廊留白"
+    },
+    "tech_mono": {
+      "label": "精密技术等宽微字（SIL OFL 1.1 免费商用）",
+      "license": "SIL OFL 1.1",
+      "files": ["JetBrainsMono-VF.ttf"],
+      "css_family": "'HexMono', monospace",
+      "when": "斜向标尺、坐标锚点与技术参数（将画面“乱”拉回“有序”的冷峻秩序线）"
+    },
+    "cjk_free_commercial": {
+      "label": "中文免费商用五侠（思源宋黑 / 马善政毛笔 / 站酷小薇 / 庆科黄油 · SIL OFL 1.1）",
+      "license": "SIL OFL 1.1",
+      "files": ["NotoSerifSC-VF.ttf", "NotoSansSC-VF.ttf", "MaShanZheng-Regular.ttf", "ZCOOLXiaoWei-Regular.ttf", "ZCOOLQingKeHuangYou-Reg.ttf"],
+      "css_family": "'HexNotoSerifSC', 'HexNotoSansSC', 'HexMaShanZheng', 'HexZCOOLXiaoWei', 'HexZCOOLHuangYou', sans-serif",
+      "when": "东方武侠书法、竖排大宋体、东方细衬线与现代中文先锋海报"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+✓ s1.jsonl：4 次调用已重放
+（重放用的数据目录保留在 /home/claude/round5-20261109-003650-12e8f8/tmp/hex-replay-0nedpo4n，未删除）
+全部一致
+✓ s2.jsonl：3 次调用已重放
+（重放用的数据目录保留在 /home/claude/round5-20261109-003650-12e8f8/tmp/hex-replay-57dfjqwq，未删除）
+全部一致
+✓ s4.jsonl：2 次调用已重放
+（重放用的数据目录保留在 /home/claude/round5-20261109-003650-12e8f8/tmp/hex-replay-mmxc9md_，未删除）
+全部一致
+✓ s3.jsonl：3 次调用已重放
+（重放用的数据目录保留在 /home/claude/round5-20261109-003650-12e8f8/tmp/hex-replay-d8rym3p7，未删除）
+全部一致
+exit=0

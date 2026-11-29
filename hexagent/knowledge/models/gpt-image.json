@@ -1,0 +1,100 @@
+{
+ "id": "gpt-image",
+ "label": "GPT 图像（ChatGPT 出图）",
+ "aliases": [
+  "gpt-image",
+  "gpt image",
+  "chatgpt",
+  "dall-e",
+  "dalle",
+  "openai"
+ ],
+ "language": "user",
+ "negative": "sentence",
+ "ratio": "sentence",
+ "text_in_image": "good",
+ "writing": [
+  "完整自然语言描述，可以用中文或英文。",
+  "画面文字用引号；版式要求（留白位置）直接写。",
+  "改图时同时写清“改什么”和“原样保留什么”。",
+  "要上画面的字不要太长；位置要求写清，但仍要准备后期排版。"
+ ],
+ "note": "写法要点来自 facts 里列出的来源（status：official=官方文档/模型卡，secondary=第三方转述，unverified=未找到依据）；模型版本变化快，以平台当前说明为准。",
+ "facts": [
+  {
+   "field": "family",
+   "claim": "当前是 GPT Image 2.5 / 2.6；API 里每一版分 sunburst（精修、编辑精度优先）和 flare（快速日常出图）两档",
+   "status": "official",
+   "source": "https://developers.openai.com/api/docs/guides/image-generation",
+   "checked": "2026-11-10"
+  },
+  {
+   "field": "ratio",
+   "claim": "推荐 1024x1024、1536x1024、1024x1536；自定义尺寸宽高须为 16 的倍数，比例在 1:3 到 3:1 之间，单边不超过 3840，2560x1440 以上是实验性的",
+   "status": "official",
+   "source": "https://developers.openai.com/api/docs/guides/image-generation",
+   "checked": "2026-11-10"
+  },
+  {
+   "field": "text_in_image",
+   "claim": "文字渲染明显改进，但精确的位置和清晰度仍可能出错；密集文字、复杂版式可调高 complexity",
+   "status": "official",
+   "source": "https://developers.openai.com/api/docs/guides/image-generation",
+   "checked": "2026-11-10"
+  },
+  {
+   "field": "edit",
+   "claim": "改图时提示词同时写清要改什么、要保留什么",
+   "status": "official",
+   "source": "https://developers.openai.com/api/docs/guides/image-generation",
+   "checked": "2026-11-10"
+  }
+ ],
+ "verification": "partial",
+ "ratio_param": true,
+ "craft": {
+  "structure": [
+   "像给设计师写需求：完整句子，分清主体、场景、版式、文字",
+   "版式和位置可以直接说（“标题在上方三分之一，居中”）"
+  ],
+  "length": "中到长：把必须满足的要求都写出来，它能照着做；但不要重复同一件事",
+  "good_at": [
+   "按指令排版和摆位置",
+   "画面里的文字（放引号里，写明字体气质和位置）",
+   "带参考图的修改"
+  ],
+  "weak_at": [
+   "没有单独的负面提示框：不要的东西写成一句“不要出现…”",
+   "尺寸选择少，画幅以平台选项为准",
+   "默认风格偏干净、偏插画，要粗粝质感得明说"
+  ],
+  "tips": [
+   "参考图按编号分配角色（图 1 = 什么、保留什么；图 2 = 只取什么），且每张参考的作用直接写进正文",
+   "真产品写“保留图 1 的几何、比例、灯组和轮毂，不要改形”",
+   "一次只改一处"
+  ],
+  "anti_bias": [
+   "破除偏色与安全摆拍：明写非暖黄的色温主调（冷天光/中性阴天/高冷暗调），人物破除正面对称站桩，改抓动作前后的侧身或视差机位。",
+   "破除皮肤过光滑/插画味：若需要纪实摄影质感，写清“保留自然毛孔、微瑕疵、衣物自然褶皱与环境自然暗部，不要磨皮美颜与全图提亮”。",
+   "多参考按图号绑定：正文直接写出图 1、图 2 各自承担哪一层与明确禁止继承的要素，避免多参考互相平均。"
+  ],
+  "skeleton": "<用途：这是一张什么图、用在哪>。<场景>。<主体与动作>。<细节：材质、光的实物来源与方向>。<构图与留白区（海报：标题区留空，不出任何字）>。<参考图按编号写角色：图 1 = 产品外形，必须保留几何；图 2 = 只取光>。<约束：只改这一处 / 不要多余的字>。",
+  "design_to_prompt_template": {
+   "principle": "GPT Image 2.5 / 2.6 设计师需求书结构：完整自然句、零重复，先把 HEX 设计决定拆成 5 个清晰槽位一次交齐。",
+   "slots": [
+    "① 成品用途、画幅比例与目标视觉媒介（要纪实颗粒就明写自然毛孔与暗部，拒插画味与磨皮）",
+    "② 真实场景与前/中/后三层空间纵深",
+    "③ 主体侧身/动作相位、机位视差与面料/器物材质细节",
+    "④ 实物主光方向、非暖黄色温主调（冷天光/中性阴天/冷暖对撞）与自然阴影过渡",
+    "⑤ 构图留白区、引号内短标题字体气质与落点 + 参考图编号职责（图1保留…/图2只取…）+ 末句单一硬约束"
+   ]
+  },
+  "status": "official",
+  "note": "dev15：按 OpenAI 官方 image prompting 指南（GPT-Image）改写（2026-11-12 取）。",
+  "words": "中文 80–150 字或英文 60–120 个词"
+ },
+ "current": [
+  "GPT Image 2.5 / 2.6（sunburst 精修、flare 快速）",
+  "比例 1:3 到 3:1 之间；超出就换构图，别硬拉"
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "C8-exact": {
+  "a6": {
+   "rc": 0,
+   "tester_reported_rc_on_a6": 0
+  },
+  "a7": {
+   "rc": 1,
+   "tester_reported_rc_on_a6": 0
+  }
+ },
+ "C8-near-not-suppressed": {
+  "a6": {
+   "rc": 1,
+   "tester_reported_rc_on_a6": 1
+  },
+  "a7": {
+   "rc": 1,
+   "tester_reported_rc_on_a6": 1
+  }
+ },
+ "C10-exact": {
+  "a6": {
+   "rc": 0,
+   "tester_reported_rc_on_a6": 0
+  },
+  "a7": {
+   "rc": 1,
+   "tester_reported_rc_on_a6": 0
+  }
+ },
+ "C10-unrelated-not-suppressed": {
+  "a6": {
+   "rc": 1,
+   "tester_reported_rc_on_a6": 1
+  },
+  "a7": {
+   "rc": 1,
+   "tester_reported_rc_on_a6": 1
+  }
+ },
+ "C9-substring-broad": {
+  "a6": {
+   "rc": 0,
+   "tester_reported_rc_on_a6": 0
+  },
+  "a7": {
+   "rc": 1,
+   "tester_reported_rc_on_a6": 0
+  }
+ },
+ "C9-unrelated-not-suppressed": {
+  "a6": {
+   "rc": 1,
+   "tester_reported_rc_on_a6": 1
+  },
+  "a7": {
+   "rc": 1,
+   "tester_reported_rc_on_a6": 1
+  }
+ },
+ "outcome-fields-outside-projection": {
+  "a6": {
+   "rc": 0,
+   "tester_reported_rc_on_a6": 0
+  },
+  "a7": {
+   "rc": 1,
+   "tester_reported_rc_on_a6": 0
+  }
+ }
+}
