@@ -110,6 +110,7 @@ def test_unused_expectation_fails(tmp_path, monkeypatch):
     assert run(tmp_path, monkeypatch, {'ok': True}, {'ok': True}, expectations=exp) == 1
 
 
+@pytest.mark.skipif(not (ROOT / 'records').exists(), reason='archive records excluded in slim public repo')
 def test_registered_expectations_file_is_exact_and_explained():
     """仓库里登记的每一条（a7、a8 两个文件依次套用）：都指向真实存在的记录文件，带变化编号和理由，
     并且旧值 sha256 与“记录里的值依次套用前面条目之后”的值对得上。"""

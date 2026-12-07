@@ -1,5 +1,0 @@
-model-negation-0 {"understood": {"模型": {"value": "seedream", "source": "user", "quote": "即梦", "hard": false}}, "draft_ok": true, "errors": null}
-model-negation-1 {"understood": {"模型": {"value": "seedream", "source": "user", "quote": "即梦", "hard": false}}, "draft_ok": true, "errors": null}
-model-negation-2 {"understood": {"模型": {"value": "seedream", "source": "user", "quote": "即梦", "hard": false}}, "draft_ok": true, "errors": null}
-positive-avoid-dropped {"ok": true, "session": "hx-20261108-140936-00eb", "user_text": "【提示词】（按 Gemini 图像（Nano Banana） 的写法）\nA cat sitting on a wooden table, soft window light from the left, warm brown and cream palette, cat in the lower right with empty space on the left. Do not include: 人物.\n【模型】Gemini 图像（Nano Banana）（你指定的）\n【我替你定的】\n- 左侧窗
-flux-avoid-dropped {"ok": false, "errors": ["硬要求「人物」（原话：不要人物）没有出现在最终提示词里（这个模型不支持负面提示，要改写成正面描述写进正文）；如果换了语言或写法，在对应的 source=user 决定里用 at 写出它在最终提示词里的原文片段"], "note": "本轮没有写入任何东西；按 errors 改好后重发同一轮"}

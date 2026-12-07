@@ -119,6 +119,7 @@ def test_backup_and_read_only_commands_do_not_touch_source(g, tmp_path):
 
 
 # ================================================================ 测试标记：重放含管理调用的记录也算
+@pytest.mark.skipif(not (ROOT / 'records').exists(), reason='archive records excluded in slim public repo')
 def test_admin_records_are_found_and_v4_migration_test_references_one():
     # 本测试只读文件、不调用管理接口：不在源码里写记录名，免得它自己也被标成 synthetic_admin
     stems = admin_record_stems()

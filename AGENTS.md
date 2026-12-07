@@ -1,5 +1,7 @@
 # HEX 项目协作规则
 
+- **唯一公开主仓库**：`https://github.com/jasperhex45-design/HEX`（PolyForm Noncommercial 1.0.0 非商用协议；旧库 `hex-agent-beta` 与 `hex-agent-download` 已删除，后续所有版本更新与发布统一维护在 `HEX` 上）。
+
 当前行为与验证入口见 [当前契约](docs/current-contract.md)。`hexagent/SKILL.md` 是包内完整说明，根 `SKILL.md` 同步为相同字节，`hexagent/GUIDE.md` 是短说明。带版本的改动、复测与架构文档保留其历史适用范围。
 
 - 修改授权、来源、检查或工单行为时，先保留最小失败输入与相近肯定反例，再核对 CLI、MCP、短长说明及旧会话读取。合成输入和脚本确认须标明 synthetic。

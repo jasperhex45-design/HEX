@@ -25,7 +25,10 @@ def guide_text(full: bool = False) -> str:
 
 
 def _emit(obj: dict) -> None:
-    text = json.dumps(obj, ensure_ascii=False, indent=1)
+    _emit_text(json.dumps(obj, ensure_ascii=False, indent=1))
+
+
+def _emit_text(text: str) -> None:
     buf = getattr(sys.stdout, 'buffer', None)
     (buf.write((text + '\n').encode('utf-8')) if buf else sys.stdout.write(text + '\n'))
     sys.stdout.flush()
@@ -116,6 +119,10 @@ def main(argv=None) -> int:
     ins.add_argument('--command', default='', help='MCP 启动命令')
     doc = sub.add_parser('doctor', help='只读检查 HEX 环境、记忆与各端安装状态')
     doc.add_argument('--hex-home', default='', help='HEX 数据目录')
+    ev = sub.add_parser('evolve', help='只读诊断会话轨迹、拒收热点和记忆库')
+    ev.add_argument('--hex-home', default='', help='HEX 数据目录')
+    ev.add_argument('--recent', type=int, default=50, help='最近会话文件数（默认 50）')
+    ev.add_argument('--markdown', action='store_true', help='输出中文 Markdown 简报')
     sub.add_parser('mcp', help='以 MCP stdio 服务运行（给支持 MCP 的宿主接入）')
     ap.add_argument('--version', action='version', version=f'hexagent {__version__}')
     args = ap.parse_args(argv)
@@ -124,7 +131,13 @@ def main(argv=None) -> int:
         return mcp_server.main()
     payload, out = None, None
     try:
-        if args.cmd == 'install':
+        if args.cmd == 'evolve':
+            from . import evolve
+            out = evolve.analyze(hex_home=args.hex_home, recent=args.recent)
+            if args.markdown:
+                _emit_text(evolve.render_markdown(out))
+                return 0
+        elif args.cmd == 'install':
             out = installer.install(args.target, hex_home=args.hex_home, command=args.command,
                                     dry_run=args.dry_run, uninstall=args.uninstall)
         elif args.cmd == 'doctor':
@@ -261,6 +274,7 @@ def main(argv=None) -> int:
     if out.get('ok') is False and 'error' in out and 'errors' not in out:
         out['errors'] = [out.pop('error')]
     out.setdefault('version', __version__)   # a8：每个输出（包括被拒的）都带版本，重放时用来判断记录是哪个版本产生的
-    _record(argv, payload, out)
+    if args.cmd != 'evolve':  # transcript 也可能位于被诊断的数据目录
+        _record(argv, payload, out)
     _emit(out)
     return 0 if out.get('ok') else 1

@@ -168,6 +168,8 @@ def test_flow_head_replay_expectations_match_derivation():
     import subprocess, sys
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
+    if not (root / 'records').exists():
+        pytest.skip('archive records excluded in slim public repo')
     p = subprocess.run([sys.executable, 'tools/derive_expectations_boxopt.py', '--check'], cwd=root, capture_output=True, text=True, encoding='utf-8')
     assert p.returncode == 0 and '全部一致：True' in p.stdout, p.stdout + p.stderr
     from hexagent import render

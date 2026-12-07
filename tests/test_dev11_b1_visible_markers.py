@@ -131,6 +131,7 @@ def test_b1_rejection_tells_host_which_words(tmp_path):
     assert any('order.step' in e for e in o['errors']), o['errors']
 
 
+@pytest.mark.skipif(not (ROOT / 'records').exists(), reason='archive records excluded in slim public repo')
 def test_b1_replay_expectations_match_derivation(tmp_path):
     """旧记录里登记的 B1-REF 变化，必须能由写死的逐字变换重新推出（不多不少）。"""
     p = subprocess.run([PY, 'tools/derive_expectations_dev11.py', '--check'], cwd=ROOT, env=_env(tmp_path),

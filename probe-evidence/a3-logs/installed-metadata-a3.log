@@ -1,2 +1,0 @@
-<探针目录>/venv/lib/python3.13/site-packages/hexagent/__init__.py
-{"requires": ["pytest>=7; extra == \"test\""], "entry_points": ["EntryPoint(name='hexagent', value='hexagent.cli:main', group='console_scripts')", "EntryPoint(name='hexagent-mcp', value='hexagent.mcp_server:main', group='console_scripts')"], "cards": ["sdxl.json", "seedream.json", "gpt-image.json", "flux.json", "nano-banana.json", "qwen-image.json", "midjourney.json", "generic.json"]}

@@ -40,7 +40,8 @@ PROFILES: dict[str, dict] = {
         'mode': 'text', 'verified': False,
         'note': '若当前会话有可用的可点击选择卡工具（如 request_user_input / AskUserQuestion），请在 hex_start 时传入 ask_tool="request_user_input"（或直接使用 ask_pack.native_candidate.arguments）弹出选择卡，不要发纯文字。'
                 '若该工具不可用则 HEX 不依赖它：MCP 通道若支持 elicitation 则由服务自动发卡（在用户的 Codex 里已真机弹出过；返回 ask_result.channel=elicitation 时不要再发 user_text，把 user_reply 放进下一次 turn）。'
-                '都不可用或调用失败时，再退回 ask_pack.text（纯文字）并停下等待用户回复。',
+                '都不可用或调用失败时，再退回 ask_pack.text（纯文字）并停下等待用户回复。'
+                'Codex 顺滑 3 条：① intent 只填 reply/media/consent/quote 四键（不加多余键，quote 逐字抄 user）；② 首轮有 suggested_ask 时照发选择，不跳步直出草稿；③ 起稿前把相关 taste 写进 decisions 或 taste_skip，避免来回拒收。',
         'nudge': True,
     },
     'copilot': {

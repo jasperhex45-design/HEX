@@ -437,6 +437,11 @@ def advise(s: dict, hints: dict | None = None) -> dict:
             if prof.get('nudge') and s['ask_turns'] == 0 and (do in ('ask_range', 'ask_first') or {'用途', '主体'} & set(r.get('gaps') or [])):
                 r['must_ask_before_draft'] = hosts.NUDGE
     r = contracts.prepare_opening_ask(s, r, cap)
+    if s['ask_turns'] == 0 and not any(t.get('kind') in ('prefer', 'avoid') for t in taste.listing()):
+        r['aesthetic_baseline'] = (
+            '当前先用 HEX 默认的审美机制起稿；你随时可以直接发你自己的参考图、审美库或偏好，'
+            'HEX 会在使用过程中逐步迭代成你自己的审美。'
+        )
     if do in ('research', 'directions_or_draft'):
         r['research_plan'] = research.research_plan(s, 'search' in s['caps'])
     if s['confirmed'] and not s['style_offered'] and not s.get('pending_style') and not (s.get('memory_scope') or {}).get('session_only'):

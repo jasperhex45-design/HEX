@@ -55,13 +55,14 @@ hex_start(原话, caps, host, ask_tool)
 ## 3. 可替换审美包与子代理蓝图
 
 - **审美底座与双层技法**：`knowledge/default_aesthetic.json`（3 轴 LookDev + 5 大品类）、`knowledge/visual_grammar.json`（标准底盘 + 独特杀手锏）、`knowledge/playbook.json` 与 `knowledge/typography.json`；用户可通过 `HEX_HOME/aesthetic.json` 自定义或替换。
+- **冷启动透明告知与个人审美迭代**：当用户尚无个人口味记录（`next.aesthetic_baseline` 出现）时，首轮顺口向用户说明「当前先用 HEX 默认审美机制起稿，你随时可以发自己的参考图、审美库或偏好，HEX 会在使用中逐步迭代成你的个人审美」，不强迫填表。
 - **子代理蓝图**：支持子代理的宿主可按 `docs/agents/hex-producer.md` 与 `docs/agents/hex-critic.md` 配置制片与独立审片角色。
 
 ## 4. 高频 turn 字段速查
 
 | 字段 | 用途 | 关键要求 |
 |---|---|---|
-| `user` | 用户本轮原话 | **逐字**粘贴，不改写；配合 `intent`（`reply`/`media`/`consent` + `quote`） |
+| `user` | 用户本轮原话 | **逐字**粘贴，不改写；`intent` 只填 `reply`/`media`/`consent`/`quote` 四键（不加多余键） |
 | `brief` | `{set, unclear, classify}` | 区分 `user`（附 `quote`）/ `hex`（写 `why`）；`domain=visual/workflow` |
 | `ask` | `[{q, aspect, options, why, recommend}]` | 仅问硬缺口；选项不带 `A./1.` 前缀；`recommend` 写进结构 |
 | `refs` | 参考板列表 | 单个真实链接或本地图片路径；真图看 4 问标准，不抄原图主体与文字 |

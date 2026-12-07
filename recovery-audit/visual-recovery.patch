@@ -1,0 +1,541 @@
+diff --git a/docs/current-contract.md b/docs/current-contract.md
+index 60edd9a..cf1e20d 100644
+--- a/docs/current-contract.md
++++ b/docs/current-contract.md
+@@ -46,3 +46,11 @@ python -m pytest -q tests/test_release_identity.py tests/test_current_host_contr
+ ## 历史资料
+ 
+ `docs/架构说明.md` 是 a3 架构快照。`docs/a9-dev*-改动说明.md`、各轮复测和 `records/` 保留当时行为、输入与测试条件。宿主接入指南的历史部分保存 a3–a9 的配置和迁移依据，当前使用先读本契约及指南开头的现行接入段。
++
++## 视觉审阅与结果反馈
++
++`order.visual_review` 指向当前回执的本机整图及其内容 SHA-256，并列出登记的参考来源。宿主打开整图、关键局部、参考之后，可填 `inspect.visual_review`（`image_sha`、`whole`、`detail`、`decision`，实际用到参考时附 `ref`）。省略为 `unreviewed`，提交为 `host_declared` 和 `verified_by_hex:false`。HEX 仅核对内容身份和字段，实际打开、细节描述、参考机制及取舍由宿主负责。海报可以披露未审阅后给用户看作反馈样图。进入交付仍须明确用户确认。
++
++已有 SHA 的检查在原图字节变动或文件丢失后失效，需新回执。新写入的默认审美海报检查如果只有产出标签，需要补整图回执才可确认。旧无哈希检查及关闭审美关卡时的标签行为兼容读取。当前工单已出图后，引用原话的业主 fail/partial 使当前稿过期，保留评价原引用和历史确认。修订工单给宿主候选和参考位置的核对要求。
++
++视觉审阅只接受当前可用的正向参考。被拒绝的参考和反例保留在参考板，省略 ref 仍可提交整图观察。已引用的参考后来被拒绝或更换来源时，历史声明仍保留，当前视觉审阅回到未审阅。独立陈述的图像拒绝与随后另问一件事可以同轮记录为修改。旧稿不会因后续裸确认重新启用。
+diff --git a/hexagent/GUIDE.md b/hexagent/GUIDE.md
+index 70bc327..7675113 100644
+--- a/hexagent/GUIDE.md
++++ b/hexagent/GUIDE.md
+@@ -105,3 +105,7 @@ CLI 和 MCP 共用状态机。`route.default` 表示当前代选路线，开场
+ - 不替用户确认，不承诺画面效果，不把流程话写进提示词。
+ 
+ 完整字段说明和边界情况：`hex_guide {"full": true}`。
++
++### 图像审阅与用户反馈
++
++看图工单的 `order.visual_review` 给出当前回执、整图路径、SHA-256 和参考来源。宿主打开整图、关键局部及相关参考后，可交 `inspect.visual_review`，填写 `image_sha`、`whole`、标明位置的 `detail`、据此改变或保留哪项决定的 `decision`，实际用到参考时附 `ref`。宿主自报保留 `host_declared` 与 `verified_by_hex:false`，省略则记为 `unreviewed`。逐项自检、比较票、视觉审阅和用户确认分别记录。已经绑定字节的检查若遇到同路径换图，先带 `supersedes` 记新回执。当前工单的业主 `review` 报告 fail 或 partial 时，该草稿过期，后续确认只能落在新稿。海报修订工单要求比较实际承载面、图字层序和阅读轴，并说明具体参考位置怎样影响决定。
+diff --git a/hexagent/aesthetic.py b/hexagent/aesthetic.py
+index eeec9a0..d0b6ea6 100644
+--- a/hexagent/aesthetic.py
++++ b/hexagent/aesthetic.py
+@@ -286,17 +286,14 @@ def receipt_inspection(s: dict, receipt: dict) -> dict | None:
+     inspections = s.get('inspects', [])
+     for inspection in reversed(inspections):
+         if inspection['receipt'] == receipt['id']:
+-            return inspection
++            digest = inspection.get('image_sha') or (inspection.get('gate') or {}).get('image_sha')
++            return inspection if not digest or digest == current_image_sha(s) else None
+     if not receipt.get('supersedes'):
+         return None
+     prior_ids = {r['id'] for r in s.get('receipts', []) if _matches_ticket(r, s.get('generation') or {})
+                  and r['id'] != receipt['id']}
+     candidates = [x for x in inspections if x['receipt'] in prior_ids and x.get('image_sha')]
+-    if candidates and (image := current_image(s)):
+-        try:
+-            digest = hashlib.sha256(Path(image).read_bytes()).hexdigest()
+-        except OSError:
+-            return None
++    if candidates and (digest := current_image_sha(s)):
+         return next((x for x in reversed(candidates) if x['image_sha'] == digest), None)
+     return None
+ 
+@@ -309,6 +306,20 @@ def current_image(s: dict) -> str | None:
+     return next((a['path'] for a in receipt['artifacts'] if a.get('path') and Path(a['path']).is_file()), None)
+ 
+ 
++def current_image_sha(s: dict) -> str | None:
++    image = current_image(s)
++    if image:
++        try:
++            digest = hashlib.sha256()
++            with Path(image).open('rb') as stream:
++                for block in iter(lambda: stream.read(1024 * 1024), b''):
++                    digest.update(block)
++            return digest.hexdigest()
++        except OSError:
++            pass
++    return None
++
++
+ GATE_HOW = ('每张拼图开 votes 个互不相干的新会话，只给 prompt 和那一张拼图，按 schema 二选一；把每次的 pick 原样收进 '
+             'inspect.gate：{"拼图 id":["左","右","左"],…}。不要自己替它们判，也不要只开一个会话；票不齐就如实交已有的，HEX 记成“未验证”')
+ 
+diff --git a/hexagent/engine.py b/hexagent/engine.py
+index bf8fbe5..3efbc53 100644
+--- a/hexagent/engine.py
++++ b/hexagent/engine.py
+@@ -545,6 +545,9 @@ def _turn(payload, sid) -> dict:
+             if kw == 'confirm':
+                 return kw
+             hit = phrases.confirm_veto(umsg['text'])
++            if kw == 'revise' and _current_image_ticket(s) and _image_feedback(umsg['text']):
++                out['intent_by'] = 'host_vetoed'
++                return kw
+             if hit or _gen_route(s):
+                 out['intent_by'] = 'host_vetoed'
+                 warnings.append('intent：用户这句话不是明确的确认，已请用户单独回「确认」或说要改哪里')
+@@ -630,9 +633,13 @@ def _turn(payload, sid) -> dict:
+             pre_text.append(render.VIDEO_LINE)
+         # 1c) 草稿展示之后的回复
+         pending = _pending_draft(s, umsg['seq'])
+-        if pending is not None:
++        if (_direct_image_rejection(utext) and _current_image_ticket(s)
++                and (aesthetic.latest_ticket_receipt(s) or {}).get('status') == 'completed'):
++            verdict = umsg['draft_reply'] = out['user_reply_is'] = 'revise'
++            _mark_stale(s, umsg['seq'], '用户明确拒绝当前图像')
++        elif pending is not None:
+             verdict = reply_after_draft()
+-            img = _shown_image(s)
++            img = _shown_image(s) if verdict == 'confirm' else None
+             if verdict == 'confirm' and img is False:   # dev17：样图还没给用户看过（还在出、在重做、或没过关卡）：这句确认落不到图上
+                 verdict, auto_text = 'ambiguous', NOT_SHOWN_LINE
+             if verdict == 'confirm' and isinstance(img, dict) and img.get('blocking_unknown'):
+@@ -880,6 +887,10 @@ def _turn(payload, sid) -> dict:
+     # 6a') 用户对结果的评价（a6，C2）：原话 + 判断（通过/部分/不通过/未定）+ 要保留的 / 要改的
+     if 'review' in payload:
+         errs += _apply_review(s, payload['review'], umsg, out, post_text)
++        if not errs and umsg and umsg.get('draft_reply') == 'revise' and verdict == 'confirm':
++            verdict = out['user_reply_is'] = 'revise'
++            s['delivered_seqs'].remove(umsg['seq'])
++            s['confirmation_history'].pop()
+ 
+     # 6b) 记忆范围：用户说“这次的选择只限本次，别记成长期口味”
+     if 'memory_scope' in payload:
+@@ -1322,6 +1333,14 @@ def _apply_review(s, rv, umsg, out, post_text) -> list[str]:
+                          'host_observation': ho or '', 'seq': umsg['seq'], 'at': store.now(),
+                          'recorded_later': bool(umsg.get('recorded_later')),
+                          'note': 'HEX 没有看图；这是评价的记录，不是 HEX 的验收'})
++    current = aesthetic.latest_ticket_receipt(s)
++    if (who == 'owner' and v in ('fail', 'partial') and rec and current and rec == current['id']
++            and umsg['seq'] > current['seq'] and _current_image_ticket(s, historical=True)
++            and umsg['seq'] >= ((s.get('confirmed') or {}).get('seq') or 0)):
++        _mark_stale(s, umsg['seq'], '用户对当前图像的评价要求修改')
++        if not umsg.get('recorded_later'):
++            umsg['draft_reply'] = 'revise'
++            out['user_reply_is'] = 'revise'
+     for x in lists['fix']:
+         s['open_targets'].append({'what': x['what'].strip(), 'quote': x['quote'], 'review': rid, 'seq': umsg['seq'], 'addressed_in': None})
+     out['review'] = s['reviews'][-1]
+@@ -2100,10 +2119,11 @@ def _shown_image(s, *, historical: bool = False) -> dict | None | bool:
+     inspection = aesthetic.receipt_inspection(s, receipt)
+     if inspection:
+         return {'image': receipt['id'], 'gate': (inspection.get('gate') or {}).get('status', 'none'),
+-                **harness.inspect_observation(inspection)} if inspection.get('shown') else False
++                **harness.inspect_observation(inspection),
++                'visual_review': refs_mod.current_visual_review(s['refs'], inspection.get('visual_review'))} if inspection.get('shown') else False
+     if s.get('harness') and 'see' in s['caps']:
+         return False
+-    return {'image': receipt['id'], 'gate': 'unverified'}
++    return {'image': receipt['id'], 'gate': 'unverified', 'visual_review': {'status': 'unreviewed'}}
+ 
+ 
+ def _current_image_ticket(s, *, historical: bool = False) -> bool:
+@@ -2337,18 +2357,12 @@ def _apply_inspect(s, ins, out) -> tuple[list[str], str]:
+     receipt = aesthetic.latest_ticket_receipt(s)
+     if not receipt or receipt['status'] != 'completed':
+         return ['inspect：先出图并用 outcome 记下 completed 的回执，再自检这张图'], ''
+-    image_sha = None
+-    image = aesthetic.current_image(s)
+-    if image:
+-        try:
+-            image_sha = hashlib.sha256(Path(image).read_bytes()).hexdigest()
+-        except OSError:
+-            pass
++    image_sha = aesthetic.current_image_sha(s)
+     previous = s.get('inspects', [])
+     related = [(i, x) for i, x in enumerate(previous) if x['receipt'] == receipt['id']
+                or image_sha and image_sha == (x.get('image_sha') or (x.get('gate') or {}).get('image_sha'))
+                or not image_sha and x['receipt'] == receipt.get('supersedes')]
+-    if related and image_sha and related[-1][1].get('image_sha') not in (None, image_sha):
++    if related and related[-1][1].get('image_sha') not in (None, image_sha):
+         return ['inspect：回执对应的图像内容已改变，请先用新 outcome 记录修改后的图像'], ''
+     g = None
+     if related:
+@@ -2366,6 +2380,22 @@ def _apply_inspect(s, ins, out) -> tuple[list[str], str]:
+         if (errs := harness.check_inspect_supplement([x for _, x in related], res)):
+             return errs, ''
+         res['supplements'] = related[-1][0]
++    visual = ins.get('visual_review')
++    prior_visual = related[-1][1].get('visual_review') if related else None
++    res['visual_review'] = refs_mod.current_visual_review(s['refs'], prior_visual)
++    if visual is not None:
++        refs = refs_mod.visual_sources(s['refs'])
++        if (not isinstance(visual, dict) or not image_sha or visual.get('image_sha') != image_sha
++                or any(not isinstance(visual.get(k), str) or not visual[k].strip()
++                       for k in ('whole', 'detail', 'decision'))
++                or ('ref' in visual and (not isinstance(visual['ref'], str) or visual['ref'] not in refs))):
++            return ['inspect.visual_review：填写当前 image_sha、whole（整图关系）、detail（位置与所见）、'
++                    'decision（影响哪项决定）；用到参考时填写可用的 ref id'], ''
++        res['visual_review'] = {'status': 'host_declared', 'receipt': receipt['id'], 'image_sha': image_sha,
++                                'verified_by_hex': False,
++                                **{k: visual[k].strip() for k in ('whole', 'detail', 'decision')}}
++        if 'ref' in visual:
++            res['visual_review'].update(ref=visual['ref'], reference=refs[visual['ref']])
+     lost = bool(g) and g['status'] == 'fail'
+     if g:
+         g.update(evidence_level='host_declared', verified_by_hex=False)
+@@ -2385,7 +2415,9 @@ def _apply_inspect(s, ins, out) -> tuple[list[str], str]:
+     stuck = harness.stuck(s, unresolved, gen['hash']) if res['verdict'] == 'redo' else []
+     can_redo = res['verdict'] == 'redo' and gen.get('draft_index') == len(s['drafts']) - 1 and not s['confirmed'] \
+         and harness.redo_left(s) and not stuck
+-    shown = not can_redo and not lost
++    poster = aesthetic.on(s) and aesthetic.category(s) == 'poster'
++    missing_image = poster and not image_sha
++    shown = not can_redo and not lost and not missing_image
+     s.setdefault('inspects', []).append({**res, 'hash': gen['hash'], 'draft_id': gen.get('draft_id'), 'receipt': receipt['id'],
+                                          'seq': len(s['messages']), 'auto_redo': can_redo, 'shown': shown,
+                                          'image_sha': image_sha, 'declared_by': 'host', 'verified_by_hex': False,
+@@ -2393,6 +2425,7 @@ def _apply_inspect(s, ins, out) -> tuple[list[str], str]:
+     out['inspect'] = {'verdict': res['verdict'], 'auto_redo': can_redo, 'problems': res['problems'], 'show_image': shown,
+                       **{k: res[k] for k in ('observation', 'failed', 'unknown', 'blocking_unknown', 'selected_fixes', 'deferred')},
+                       'declared_by': 'host', 'verified_by_hex': False, 'evidence_level': 'host_declared',
++                      'visual_review': res['visual_review'],
+                       **({'supplements': res['supplements']} if 'supplements' in res else {}),
+                       **({'gate': g} if g else {}), **({'stuck': stuck} if stuck else {})}
+     unsure = res.get('unsure') or []
+@@ -2402,11 +2435,17 @@ def _apply_inspect(s, ins, out) -> tuple[list[str], str]:
+         return [], ''
+     if lost:
+         return [], GATE_BLOCKED.format(**g)
++    if missing_image:
++        return [], '这张海报缺少可绑定的整图文件，补记整图后再请你看。'
+     head = (GATE_PASS.format(n=len(g['against']), votes=g['votes']) if g and g['status'] == 'pass'
+             else GATE_UNVERIFIED.format(why=g['why']) if g and g['status'] == 'unverified' else '')
+     head += '\n' if head else ''
++    unreviewed_poster = poster and res['visual_review']['status'] == 'unreviewed'
++    if unreviewed_poster:
++        head += '这张海报尚未记录视觉审阅。你可以先看样图并提出修改。\n'
+     if not res['problems']:
+-        return [], (head + _inspect_pass_line(res) + ('\n' + ask_eye if ask_eye else '')).strip()
++        checks_line = '' if unreviewed_poster else _inspect_pass_line(res)
++        return [], (head + checks_line + ('\n' + ask_eye if ask_eye else '')).strip()
+     if stuck:
+         names = [c['check'].split('：')[0] for c in res['checks'] if c['id'] in stuck]
+         return [], head + (INSPECT_STUCK_LINE.format(what='、'.join(names)) + '\n' + '\n'.join(f'- {p}' for p in res['problems'])
+@@ -2440,6 +2479,17 @@ def _harvest(s) -> list[dict]:
+     return prop if lessons.save(ld) else []
+ 
+ 
++def _direct_image_rejection(text: str) -> bool:
++    # A standalone rejection remains actionable when a separate sentence asks a question.
++    return bool(re.match(r'^\s*(?:(?:哎|唉|嗯)[，,、\s]+)?不好看[啊呀哇]?\s*(?:[。.!！]|$)', nfkc(text)))
++
++
++def _image_feedback(text: str) -> bool:
++    return _direct_image_rejection(text) or bool(re.search(r'这[张幅]图|不够好看|(?:画面|构图|人物|主体|背景|光线|颜色|色彩|比例|留白)'
++                          r'[^，。！？,!?]{0,8}(?:太|过于|不够|偏)[^，。！？,!?]+', text)
++                and not phrases.authorization_block(text, changes=False))
++
++
+ def _last_image_seq(s) -> float | None:
+     """已允许展示的当前样图、正式结果或用户明确反馈的未登记图。"""
+     current = aesthetic.latest_ticket_receipt(s)
+@@ -2459,11 +2509,13 @@ def _last_image_seq(s) -> float | None:
+         # 用户评价可作为修改方案的依据，样图展示仍由 _shown_image 判断。
+         if any(m['role'] == 'user' and m.get('draft_reply') == 'revise'
+                and current['seq'] < m['seq'] == stale.get('seq')
+-               and re.search(r'这[张幅]图|不够好看|(?:画面|构图|人物|主体|背景|光线|颜色|色彩|比例|留白)'
+-                             r'[^，。！？,!?]{0,8}(?:太|过于|不够|偏)[^，。！？,!?]+', m['text'])
+-               and not phrases.authorization_block(m['text'], changes=False)
++               and _image_feedback(m['text'])
+                for m in s['messages']):
+             seqs.append(float(current['seq']))
++    if preview and current and _current_image_ticket(s, historical=True) and any(
++            r['receipt'] == current['id'] and r['reviewer'] == 'owner' and r['verdict'] in ('fail', 'partial')
++            and r['seq'] > current['seq'] for r in s.get('reviews', [])):
++        seqs.append(float(current['seq']))
+     seqs += [v['seq'] - 0.5 for v in s.get('reviews', []) if v.get('basis') == 'untracked']
+     return max(seqs) if seqs else None
+ 
+@@ -2481,7 +2533,7 @@ def _iteration_state(s) -> dict | None:
+     if s['confirmed'] and s['confirmed']['seq'] > img:
+         return None
+     rv = (s.get('reviews') or [None])[-1]
+-    if rv and rv['seq'] > img and rv['verdict'] == 'pass':
++    if rv and rv['seq'] > img and rv['verdict'] == 'pass' and not (s['drafts'] and s['drafts'][-1].get('stale')):
+         return None
+     if any(d.get('intent_seq', 0) >= fb[0]['seq'] and not d.get('stale') for d in s['drafts'][-1:]) and \
+             any(x['seq'] > img for x in s.get('revisions', [])):
+@@ -2862,9 +2914,17 @@ def _loop_advice(s) -> dict | None:
+             return {'do': 'rework_blocked', 'blocked': n, 'alternatives': alts,
+                     'say': f'同一版已经被拦 {n} 次：不要再原样重试。按 help 改写成新的一版（先用 revision 说明改了什么），或请用户换一条出图途径。',
+                     'help': BLOCKED_HELP}
++        inspection = aesthetic.receipt_inspection(s, receipt) if receipt['status'] == 'completed' else None
++        if receipt['status'] == 'completed':
++            bound = next((x for x in reversed(s.get('inspects', [])) if x['receipt'] == receipt['id']), None)
++            if bound and (bound.get('image_sha') or (bound.get('gate') or {}).get('image_sha')) and not inspection:
++                return {'do': 'record_outcome', 'say': '当前图像内容与检查记录不符。提交带 supersedes 的新 outcome，再检查当前图像。'}
++            if (bound and aesthetic.on(s) and aesthetic.category(s) == 'poster'
++                    and 'visual_review' in bound and not bound.get('image_sha')):
++                return {'do': 'record_outcome', 'say': '仅有产出标签，无法绑定当前海报。请补记含本机整图路径的新 outcome。'}
+         if s.get('harness') and receipt['status'] == 'completed' and 'see' in s['caps'] \
+                 and not any(m['role'] == 'user' and m['seq'] > receipt['seq'] for m in s['messages']):
+-            if not aesthetic.receipt_inspection(s, receipt):
++            if not inspection:
+                 return {'do': 'inspect', 'say': '用户还没看到这张图。你先看：对照 image_rubric 逐项判断，没做到的写清图里具体是什么样。'
+                                                 '有值得重做的问题就 verdict=redo（HEX 会让你直接改一版，不打扰用户）；可以给用户看就 show。'}
+             if (pr := harness.pending_redo(s)):
+diff --git a/hexagent/harness.py b/hexagent/harness.py
+index 3422b8f..0614189 100644
+--- a/hexagent/harness.py
++++ b/hexagent/harness.py
+@@ -16,7 +16,7 @@ from __future__ import annotations
+ import os
+ import re
+ 
+-from . import aesthetic, craft, lessons, models, phrases, store, uses
++from . import aesthetic, craft, lessons, models, phrases, refs, store, uses
+ from .text import bigrams, compact, empty_words, quote_in
+ 
+ WAITISH = ('wait', 'wait_or_redirect', 'deliver')
+@@ -822,6 +822,9 @@ def order(s: dict, nxt: dict, *, preview: dict | None = None) -> dict:
+         if preview:
+             o['goal'] = '把样图发给用户（有 user_text 就一起原样发），然后停下，等他说满意或哪里不对'
+             o['image'] = preview['image']
++            o['visual_review'] = preview['visual_review']
++            if preview['visual_review']['status'] == 'unreviewed':
++                o['goal'] += '。如实说明宿主视觉审阅尚未记录'
+         return o
+     o['submit'] = submit
+     if nxt.get('say'):
+@@ -844,6 +847,16 @@ def order(s: dict, nxt: dict, *, preview: dict | None = None) -> dict:
+             o['lessons'] = [e['text'] for e in recent]
+             o['lessons_note'] = '同类任务上次被改过的地方（只出现过一次，参考着避开，不强制）'
+     if do == 'inspect':
++        receipt = aesthetic.latest_ticket_receipt(s)
++        o['visual_review'] = {
++            'receipt': receipt['id'] if receipt else None,
++            'image': aesthetic.current_image(s),
++            'image_sha': aesthetic.current_image_sha(s),
++            'references': [{'id': ref, 'src': src} for ref, src in refs.visual_sources(s['refs']).items()],
++            'how': '打开当前整图，再放大决定成败的局部并复看相关参考。'
++                   '提交 inspect.visual_review 的 image_sha、whole、detail（位置及所见）、decision（据此保留或改变什么）和 ref（实际用到参考时）。'
++                   '无法看图就省略 visual_review，HEX 记为未审阅。逐项检查和票数只作为各自的证据。',
++        }
+         o['image_rubric'] = image_rubric(s, ld)
+         o['pass_when'] = ['逐项写 observed_status=pass/fail/unknown 与 note 观察证据；旧 status 和 ok 仍可读。unknown 写遮挡或证据缺口，不能记成通过',
+                           '失败写 note（看到什么）→ effect（造成什么、为什么妨碍目的）→ fix（最小改法）',
+@@ -855,6 +868,12 @@ def order(s: dict, nxt: dict, *, preview: dict | None = None) -> dict:
+             o['keep'] = nxt['keep']
+             o['keep_note'] = '这些在上一张里已经成立：只改 problems 说的地方，其余尽量原样保留'
+     if do == 'critique_research_plan':
++        if aesthetic.category(s) == 'poster':
++            o['compare'] = ('打开上一张整图、关键局部与参考。比较实际承载面、字与主体在何处交接及谁遮谁、信息读序。'
++                            '承载面与层序相同时，换字号、字形或方案名仍是同一结构。'
++                            '在 revision.changes 写明参考的哪一处支持改变哪一个空间关系；无法看到就明确告知。')
++            if (receipt := aesthetic.latest_ticket_receipt(s)):
++                o['candidate'] = {'receipt': receipt['id'], 'artifacts': receipt['artifacts']}
+         o['pass_when'] = ['revision.changes 一次最多 3 条，每条写 what（改法）和 why', 'revision.keep 写用户已经认可、不能改坏的部分：'
+                           'what + at（当前提示词里的原文片段）；下一版 HEX 会核对这些片段还在']
+     if do == 'research':
+diff --git a/hexagent/refs.py b/hexagent/refs.py
+index 81499d4..cf9fc21 100644
+--- a/hexagent/refs.py
++++ b/hexagent/refs.py
+@@ -107,6 +107,19 @@ def validate(item, caps: set[str], idx: int, known: dict) -> list[str]:
+     return errs
+ 
+ 
++def visual_sources(board: list) -> dict:
++    return {r['id']: r['src'] for r in board if r.get('status') != 'rejected' and not r.get('anti')}
++
++
++def current_visual_review(board: list, review: dict | None) -> dict:
++    """Project active evidence without rewriting past host declarations."""
++    if review:
++        ref = review.get('ref')
++        if not ref or visual_sources(board).get(ref) == review.get('reference'):
++            return review
++    return {'status': 'unreviewed'}
++
++
+ def merge(board: list, item: dict) -> dict:
+     if item.get('id'):
+         for r in board:
+diff --git a/tests/test_boxopt_aesthetic.py b/tests/test_boxopt_aesthetic.py
+index d43f02f..2399e72 100644
+--- a/tests/test_boxopt_aesthetic.py
++++ b/tests/test_boxopt_aesthetic.py
+@@ -117,9 +117,16 @@ def test_prompt_has_no_percentages_and_pasted_quotes_only_warn(codex_home):
+ 
+ 
+ # ---------------------------------------------------------------- 4) 没有同题标杆就不比
+-def test_no_approved_image_means_no_comparison(codex_home):
++def test_no_approved_image_means_no_comparison(codex_home, tmp_path):
++    from PIL import Image
++
+     start()
+     ok({'vision': {**VISION, **CONCEPT}})
+-    out = image_done(ok({'draft': _draft()}))
++    draft = ok({'draft': _draft()})
++    image = tmp_path / 'synthetic.png'
++    Image.new('RGB', (32, 48), 'gray').save(image)
++    out = ok({'outcome': {'ticket': draft['generation']['ticket']['draft_id'], 'status': 'completed',
++                          'evidence': 'host_observed',
++                          'artifacts': [{'label': 'synthetic color block', 'path': str(image)}]}})
+     assert 'gate' not in out['order']
+     assert ok({'inspect': {'checks': checks(), 'verdict': 'show'}})['inspect']['show_image']
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -329,3 +329,7 @@ unknown 可在补看原图或局部后追加观察，note 写新增证据，supp
+ - 确认仍然只绑定“当前这版、展示之后另发的一句「确认」”，与 draft_id 无关；`outcome.ticket` 可以写工单的 draft_id 或 hash。
+ - 用 `brief.set` 逐字记下整句评审/验收话（source=user、domain=workflow、kind 合法）时，HEX 会把**同一句话里**自动抽出、还没归类、也没在草稿里生效过的“不要…”候选一起归为流程项（返回 `reclassified`，留痕 `by: brief.set（同一句用户原话）`），不用再单独 classify。
+ 
++
++### 当前样图的视觉审阅
++
++按 order.visual_review 打开工单整图、放大关键局部并复看相关参考。inspect.visual_review 填当前 image_sha、整图关系 whole、含位置的 detail、依据观察作出的 decision，以及所用参考 ref。省略就是 unreviewed，提交仍是 host_declared。技术检查和比较票各自记录。海报未审阅时如实披露；当前图像换内容后补新回执。用户拒绝当前工单时用 review 保留原话并按 revision 改决策，旧稿过期。
+diff --git a/hexagent/SKILL.md b/hexagent/SKILL.md
+--- a/hexagent/SKILL.md
++++ b/hexagent/SKILL.md
+@@ -329,3 +329,7 @@ unknown 可在补看原图或局部后追加观察，note 写新增证据，supp
+ - 确认仍然只绑定“当前这版、展示之后另发的一句「确认」”，与 draft_id 无关；`outcome.ticket` 可以写工单的 draft_id 或 hash。
+ - 用 `brief.set` 逐字记下整句评审/验收话（source=user、domain=workflow、kind 合法）时，HEX 会把**同一句话里**自动抽出、还没归类、也没在草稿里生效过的“不要…”候选一起归为流程项（返回 `reclassified`，留痕 `by: brief.set（同一句用户原话）`），不用再单独 classify。
+ 
++
++### 当前样图的视觉审阅
++
++按 order.visual_review 打开工单整图、放大关键局部并复看相关参考。inspect.visual_review 填当前 image_sha、整图关系 whole、含位置的 detail、依据观察作出的 decision，以及所用参考 ref。省略就是 unreviewed，提交仍是 host_declared。技术检查和比较票各自记录。海报未审阅时如实披露；当前图像换内容后补新回执。用户拒绝当前工单时用 review 保留原话并按 revision 改决策，旧稿过期。
+diff --git a/tests/test_visual_recovery.py b/tests/test_visual_recovery.py
+new file mode 100644
+index 0000000..1208d78
+--- /dev/null
++++ b/tests/test_visual_recovery.py
+@@ -0,0 +1,124 @@
++"""Synthetic visual protocol and feedback tests. Solid colors carry no design judgment."""
++from pathlib import Path
++
++import pytest
++
++from conftest import ok, rejected
++from hexagent import engine, mcp_server, store
++from test_a9_dev6_loop import codex_home  # noqa: F401
++from test_boxopt_aesthetic import on  # noqa: F401
++from test_dev17_gate import checks, img, to_inspect
++
++
++def inspect_payload(**changes):
++    return {'inspect': {'checks': checks(), 'verdict': 'show', **changes}}
++
++
++def test_visual_review_binds_candidate_and_reference_through_mcp(home, codex_home):
++    order = to_inspect(home)['order']['visual_review']
++    reference = order['references'][0]
++    assert Path(order['image']).is_file()
++    visual = {'image_sha': order['image_sha'], 'ref': reference['id'],
++              'whole': 'synthetic whole observation',
++              'detail': 'synthetic center detail',
++              'decision': 'synthetic decision based on the reference'}
++    assert 'inspect.visual_review' in rejected(inspect_payload(visual_review={**visual, 'image_sha': 'old'}))
++    assert 'inspect.visual_review' in rejected(inspect_payload(visual_review={**visual, 'ref': 'absent'}))
++    out = mcp_server.call('hex_turn', {'payload': inspect_payload(visual_review=visual)})
++    assert out['inspect']['visual_review'] == {**visual, 'reference': reference['src'],
++                                              'status': 'host_declared', 'verified_by_hex': False,
++                                              'receipt': order['receipt']}
++    assert not engine.status()['confirmed']
++    assert ok({'user': '确认'})['delivery']
++
++
++@pytest.mark.parametrize('remove', [False, True])
++def test_existing_inspect_cannot_confirm_replaced_or_deleted_image(home, codex_home, remove):
++    order = to_inspect(home)['order']['visual_review']
++    assert ok(inspect_payload())['inspect']['visual_review'] == {'status': 'unreviewed'}
++    image = Path(order['image'])
++    if remove:
++        image.unlink()
++    else:
++        img(image, 'white')
++    assert engine.status()['next']['do'] == 'record_outcome'
++    out = ok({'user': '确认'})
++    assert not out.get('delivery') and not engine.status()['confirmed']
++    assert '新 outcome' in rejected(inspect_payload())
++
++    s = store.load_session()
++    replacement = img(image, 'gray')
++    out = ok({'outcome': {'ticket': s['generation']['draft_id'], 'supersedes': order['receipt'],
++                          'status': 'completed', 'evidence': 'host_observed',
++                          'artifacts': [{'label': 'synthetic replacement', 'path': replacement}]}})
++    assert out['order']['step'] == 'inspect'
++    ok(inspect_payload())
++    assert ok({'user': '确认'})['delivery']
++
++
++@pytest.mark.parametrize('inspected', [False, True])
++def test_owner_rejection_of_current_ticket_requires_revision(home, codex_home, inspected):
++    order = to_inspect(home)['order']['visual_review']
++    if inspected:
++        ok(inspect_payload())
++    quote = '这张图不够大胆'  # Synthetic paraphrase of TASK.md, not a transcript.
++    reply = ok({'user': quote, 'intent': {'reply': 'confirm', 'quote': quote},
++                'review': {'receipt': order['receipt'], 'reviewer': 'owner', 'verdict': 'fail', 'quote': quote}})
++    assert reply['user_reply_is'] == 'revise' and reply['order']['step'] == 'critique_research_plan'
++    assert reply['order']['candidate']['artifacts'][0]['path'] == order['image']
++    assert '承载面' in reply['order']['compare']
++    assert ok({'user': '确认'})['user_reply_is'] == 'confirm_stale'
++    status = engine.status()
++    assert not status['confirmed'] and status['reviews'][-1]['quote'] == quote
++
++
++OWNER_QUOTE = '哎，不好看啊。你的整体的hex优化更新好了吗？'  # Parent conversation t1288u.
++
++
++@pytest.mark.parametrize('inspected', [False, True])
++@pytest.mark.parametrize('host_confirm', [False, True])
++def test_literal_owner_rejection_survives_followup_confirmation(home, codex_home, inspected, host_confirm):
++    to_inspect(home)
++    if inspected:
++        ok(inspect_payload())
++    payload = {'user': OWNER_QUOTE}
++    if host_confirm:
++        payload['intent'] = {'reply': 'confirm', 'quote': OWNER_QUOTE}
++    reply = ok(payload)
++    assert reply['user_reply_is'] == 'revise'
++    assert reply['next']['do'] == 'critique_research_plan'
++    assert ok({'user': '确认'})['user_reply_is'] == 'confirm_stale'
++    state = store.load_session()
++    assert not state['confirmed']
++    assert any(m['role'] == 'user' and m['text'] == OWNER_QUOTE for m in state['messages'])
++
++
++def test_question_about_quality_does_not_invalidate_draft(home, codex_home):
++    to_inspect(home)
++    ok(inspect_payload())
++    assert ok({'user': '不好看吗？'})['user_reply_is'] == 'question'
++    assert ok({'user': '确认'})['delivery']
++
++
++def test_rejected_reference_is_not_required_or_accepted_for_visual_review(home, codex_home):
++    order = to_inspect(home)['order']['visual_review']
++    ref = order['references'][0]
++    ok({'refs': [{'id': ref['id'], 'status': 'rejected'}]})
++    assert engine.status()['order']['visual_review']['references'] == []
++    visual = {'image_sha': order['image_sha'], 'whole': 'synthetic whole',
++              'detail': 'synthetic detail', 'decision': 'synthetic decision'}
++    assert 'inspect.visual_review' in rejected(inspect_payload(visual_review={**visual, 'ref': ref['id']}))
++    assert ok(inspect_payload(visual_review=visual))['inspect']['visual_review']['status'] == 'host_declared'
++
++
++def test_rejecting_cited_reference_downgrades_active_visual_review_without_rewriting_history(home, codex_home):
++    order = to_inspect(home)['order']['visual_review']
++    ref = order['references'][0]
++    visual = {'image_sha': order['image_sha'], 'ref': ref['id'], 'whole': 'synthetic whole',
++              'detail': 'synthetic detail', 'decision': 'synthetic decision'}
++    ok(inspect_payload(visual_review=visual))
++    ok({'refs': [{'id': ref['id'], 'status': 'rejected'}]})
++    assert engine.status()['order']['visual_review'] == {'status': 'unreviewed'}
++    assert store.load_session()['inspects'][-1]['visual_review']['ref'] == ref['id']
++    assert ok({'user': '确认'})['delivery']
++    assert store.load_session()['confirmed']['visual_review'] == {'status': 'unreviewed'}
