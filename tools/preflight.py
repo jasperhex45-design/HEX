@@ -57,6 +57,7 @@ def run_checks(check_installed: bool = False) -> dict:
             ('workbuddy', home / '.workbuddy' / 'skills' / 'hex-agent' / 'SKILL.md'),
             ('agents', home / '.agents' / 'skills' / 'hex-agent' / 'SKILL.md'),
             ('antigravity', home / '.gemini' / 'config' / 'skills' / 'hex-agent' / 'SKILL.md'),
+            *((('dsh', home / '.dsh' / 'skills' / 'hex-agent' / 'SKILL.md'),) if (home / '.dsh').exists() else ()),
         ):
             if p.is_file():
                 if _sha(p) != _sha(root_skill):

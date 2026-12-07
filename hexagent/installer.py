@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import __version__, export_prompt, store
 
-CLIENTS = ('antigravity', 'claude', 'codex', 'workbuddy', 'doubao')
+CLIENTS = ('antigravity', 'claude', 'codex', 'workbuddy', 'doubao', 'dsh')
 _PACKAGE = Path(__file__).resolve().parent
 _RULES = """# HEX 常驻规则
 - 用户提 hex / HEX 时，先调用 hex_start，brief 保留用户原话；有选择卡工具时传 ask_tool。
@@ -156,6 +156,29 @@ def _toml_merge(text: str, server: dict, uninstall: bool) -> str:
     return text + ('' if not text or text.endswith('\n\n') else '\n' if text.endswith('\n') else '\n\n') + block
 
 
+def _yaml_patch_merge(text: str, server: dict, uninstall: bool) -> str:
+    cleaned = re.sub(r'(?:^|\n)[ \t]*# hex-agent-begin\b.*?# hex-agent-end[ \t]*(?=\n|$)', '\n', text, flags=re.S)
+    cleaned = cleaned.strip('\r\n')
+    if uninstall:
+        return (cleaned + '\n') if cleaned else ''
+    args_lines = ''.join(f'        - {json.dumps(str(a), ensure_ascii=False)}\n' for a in server['args'])
+    env_lines = ''.join(f'        {k}: {json.dumps(str(v), ensure_ascii=False)}\n' for k, v in server['env'].items())
+    block = (
+        '# hex-agent-begin\n'
+        '- insert:\n'
+        '    id: mcp-hex\n'
+        "    name: '@deepseek-ai/dsh-mcp-client'\n"
+        '    config:\n'
+        '      serverName: hex\n'
+        '      transport: stdio\n'
+        f"      command: {json.dumps(str(server['command']), ensure_ascii=False)}\n"
+        f'      args:\n{args_lines}'
+        f'      env:\n{env_lines}'
+        '# hex-agent-end\n'
+    )
+    return (cleaned + '\n\n' + block) if cleaned else block
+
+
 class _Plan:
     def __init__(self, roots: tuple[Path, Path]):
         self.roots = roots
@@ -238,6 +261,7 @@ def _layout(home: Path, hhome: Path) -> dict:
         'codex': (home / '.codex/config.toml', home / '.agents/skills/hex-agent/SKILL.md', home / '.agents/skills/hex-agent'),
         'workbuddy': (home / '.workbuddy/mcp_config.json', home / '.workbuddy/skills/hex-agent/SKILL.md', home / '.workbuddy/skills/hex-agent'),
         'doubao': (None, hhome / 'exports/doubao-hex-prompt.md', hhome / 'exports/doubao-hex-prompt.md'),
+        'dsh': (home / '.dsh/profiles/default/cordis.patch.yml', home / '.dsh/skills/hex-agent/SKILL.md', home / '.dsh/skills/hex-agent'),
     }
 
 
@@ -313,6 +337,12 @@ def install(target: str = 'all', *, hex_home: str = '', command: str = '', args:
                     text = config.read_bytes().decode('utf-8-sig') if config.exists() else ''
                     merged = _toml_merge(text, server, uninstall)
                     data = merged.encode('utf-8') if merged != text else None
+                elif client == 'dsh':
+                    text = config.read_bytes().decode('utf-8-sig') if config.exists() else ''
+                    merged = _yaml_patch_merge(text, server, uninstall)
+                    data = merged.encode('utf-8') if merged != text else None
+                    if not uninstall:
+                        notes.append('DeepSeek Harness（dsh）：已写入 Cordis MCP 补丁（mcp__hex__hex_*）与 Skill；若使用其他 profile，可复制 cordis.patch.yml 到对应 profile 目录。')
                 else:
                     data = _json_merge(config, server, uninstall)
                 if data is not None:
@@ -345,6 +375,9 @@ def _configured(config: Path, client: str) -> bool:
                         if isinstance(command, str) and command.strip():
                             return True
             return False
+        if client == 'dsh':
+            text = config.read_text(encoding='utf-8-sig')
+            return 'id: mcp-hex' in text and '@deepseek-ai/dsh-mcp-client' in text and bool(re.search(r'^\s*command:\s*\S+', text, re.M))
         server = (_json(config).get('mcpServers') or {}).get('hex')
         command = server.get('command') if isinstance(server, dict) else None
         return isinstance(command, str) and bool(command.strip())

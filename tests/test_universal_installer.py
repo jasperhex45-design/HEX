@@ -353,3 +353,38 @@ def test_typeset_fonts_use_safe_home_when_hex_home_is_unset(isolated_user, monke
     assert not expected.exists()
     assert typeset.fonts_dir() == expected
     assert expected.is_dir() and list(expected.iterdir()) == []
+
+
+def test_dsh_cordis_patch_install_preserve_and_uninstall(isolated_user):
+    from hexagent import hosts
+
+    key, prof = hosts.resolve('deepseekharness')
+    assert key == 'dsh' and 'dsh-mcp-client' in prof['note']
+    assert hosts.resolve('dsh')[0] == 'dsh'
+
+    patch = isolated_user / '.dsh/profiles/default/cordis.patch.yml'
+    patch.parent.mkdir(parents=True, exist_ok=True)
+    existing = "- insert:\n    id: mcp-other\n    name: '@deepseek-ai/dsh-mcp-client'\n    config:\n      serverName: other\n"
+    patch.write_text(existing, encoding='utf-8')
+
+    dry = installer.install('dsh', dry_run=True, home_override=isolated_user)
+    assert dry['ok'] and patch.read_text(encoding='utf-8') == existing
+
+    out = installer.install('dsh', home_override=isolated_user)
+    assert out['ok'], out
+    text = patch.read_text(encoding='utf-8')
+    assert 'id: mcp-other' in text and 'id: mcp-hex' in text and '@deepseek-ai/dsh-mcp-client' in text
+    assert (patch.with_name('cordis.patch.yml.hex-bak')).is_file()
+    skill = isolated_user / '.dsh/skills/hex-agent/SKILL.md'
+    assert skill.read_bytes() == (Path(installer.__file__).resolve().parent / 'SKILL.md').read_bytes()
+
+    doc = installer.doctor(home_override=isolated_user)
+    assert doc['clients']['dsh']['installed'] and doc['clients']['dsh']['mcp_configured']
+
+    # Idempotent reinstall + clean uninstall preserving existing patch
+    assert installer.install('dsh', home_override=isolated_user)['ok']
+    assert patch.read_text(encoding='utf-8').count('id: mcp-hex') == 1
+    assert installer.install('dsh', uninstall=True, home_override=isolated_user)['ok']
+    after = patch.read_text(encoding='utf-8')
+    assert 'id: mcp-other' in after and 'id: mcp-hex' not in after
+    assert not skill.exists()

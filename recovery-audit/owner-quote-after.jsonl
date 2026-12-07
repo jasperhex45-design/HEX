@@ -1,3 +1,0 @@
-{"case": "literal", "quote": "哎，不好看啊。你的整体的hex优化更新好了吗？", "first_reply": "revise", "first_next": "critique_research_plan", "followup_reply": "confirm_stale", "followup_next": "critique_research_plan", "confirmed": false}
-{"case": "literal_host_confirm", "quote": "哎，不好看啊。你的整体的hex优化更新好了吗？", "first_reply": "revise", "first_next": "critique_research_plan", "followup_reply": "confirm_stale", "followup_next": "critique_research_plan", "confirmed": false}
-{"case": "affirmative", "quote": "确认", "first_reply": "confirm", "first_next": "deliver", "followup_reply": null, "followup_next": null, "confirmed": true}

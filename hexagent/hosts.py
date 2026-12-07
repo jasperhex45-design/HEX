@@ -66,6 +66,14 @@ PROFILES: dict[str, dict] = {
         'note': '按纯文字提问：编号 + 字母选项，一次只发这一条消息，发完就停；推理模型容易自己替用户把答案想完——不要。',
         'nudge': True,
     },
+    'dsh': {
+        'label': 'DeepSeek Harness（dsh）', 'aliases': ['dsh', 'deepseek-harness', 'deepseekharness', 'deepseek harness'],
+        'mode': 'text', 'verified': False,
+        'note': '通过 Cordis 插件 @deepseek-ai/dsh-mcp-client（工具名 mcp__hex__hex_*）与 ~/.dsh/skills/hex-agent/SKILL.md 接入。'
+                '按纯文字提问（编号 + 字母选项），一次只发这一条消息，发完立刻停下等用户回复；推理模型容易自己替用户把答案想完——不要；'
+                'intent 只填 reply/media/consent/quote 四键，不加多余键。',
+        'nudge': True,
+    },
     'kimi': {
         'label': 'Kimi', 'aliases': ['kimi', '月之暗面', 'moonshot'],
         'mode': 'text', 'verified': False,

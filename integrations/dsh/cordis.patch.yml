@@ -1,0 +1,17 @@
+# DeepSeek Harness (dsh) Cordis MCP Patch for HEX
+# 复制到 ~/.dsh/profiles/<profile>/cordis.patch.yml（或直接运行 hexagent install dsh 自动合并）
+# hex-agent-begin
+- insert:
+    id: mcp-hex
+    name: '@deepseek-ai/dsh-mcp-client'
+    config:
+      serverName: hex
+      transport: stdio
+      command: "python"
+      args:
+        - "-m"
+        - "hexagent"
+        - "mcp"
+      env:
+        HEX_HOME: "~/.hexagent"
+# hex-agent-end

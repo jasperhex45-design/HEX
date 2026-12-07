@@ -2,7 +2,7 @@
 
 **跨模型通用的视觉创作编排与审美记忆插件（MCP Plugin & CLI）。**
 
-HEX 不内置大模型、不单独收费、不联网，也不直接调用生图接口，而是通过 **MCP 协议**挂载在你现有的大模型客户端上（支持 **Antigravity、Claude、Codex、WorkBuddy、豆包** 等），把大模型变成懂构图、重参考、会记口味、能自我迭代的视觉创作搭档。
+HEX 不内置大模型、不单独收费、不联网，也不直接调用生图接口，而是通过 **MCP 协议**挂载在你现有的大模型客户端上（支持 **Antigravity、Claude、Codex、WorkBuddy、豆包、DeepSeek Harness（dsh）** 等），把大模型变成懂构图、重参考、会记口味、能自我迭代的视觉创作搭档。
 
 ### 为什么用 HEX
 - **先问清路线，不绑死本地**：开场先确认「这次用什么模型生图，还是直接给你提示词」，支持本机生图工具、外部生图模型（Nano Banana 2.1 / Midjourney / Seedream / FLOW / GPT Image 等）和纯提示词交付。
