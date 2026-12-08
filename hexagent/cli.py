@@ -57,6 +57,15 @@ def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     ap = argparse.ArgumentParser(prog='hexagent', description='HEX：模糊需求 → 用户确认的提示词')
     sub = ap.add_subparsers(dest='cmd', required=True)
+    cp = sub.add_parser('compile', help='按模型卡编译提示词')
+    cp.add_argument('--model', required=True)
+    cp.add_argument('--subject', default='')
+    cp.add_argument('--decisions', default='[]')
+    cp.add_argument('--text', action='extend', nargs='+', default=[])
+    cp.add_argument('--ratio', default='')
+    cp.add_argument('--avoid', action='extend', nargs='+', default=[])
+    ix = sub.add_parser('index-library', help='建立本地图库视觉索引')
+    ix.add_argument('--library-dir', default='')
     a = sub.add_parser('start', help='用用户的第一句原话开一个会话')
     a.add_argument('--brief', required=True)
     a.add_argument('--caps', default='', help='宿主真实具备的能力：search,open,see,generate（逗号分隔，没有就留空）')
@@ -131,7 +140,17 @@ def main(argv=None) -> int:
         return mcp_server.main()
     payload, out = None, None
     try:
-        if args.cmd == 'evolve':
+        if args.cmd == 'compile':
+            from .compiler import compile_prompt
+            try:
+                out = compile_prompt(args.model, subject=args.subject, decisions=json.loads(args.decisions),
+                                     text_overlay=args.text, ratio=args.ratio, avoid=args.avoid)
+            except ValueError as exc:
+                raise engine.Reject([str(exc)]) from exc
+        elif args.cmd == 'index-library':
+            from .library_index import build_index
+            out = build_index(args.library_dir)
+        elif args.cmd == 'evolve':
             from . import evolve
             out = evolve.analyze(hex_home=args.hex_home, recent=args.recent)
             if args.markdown:

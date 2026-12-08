@@ -19,7 +19,7 @@ def _active_taste_excludes(s: dict) -> list[str]:
     low_said = compact(said)
     out = []
     try:
-        entries = taste.load().get('entries') or []
+        entries = taste.read_data().get('entries') or []
     except taste.Corrupt:
         return []
     for e in entries:

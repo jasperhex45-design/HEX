@@ -70,12 +70,16 @@ def _report(s: dict, first: bool = False) -> dict:
     if oc:   # a6（C1）：每一轮都把还没归类的“不要…”候选摆出来，让宿主当场归类（画面 / 流程 / 评审），而不是等下一版草稿被拦
         rep['candidates'] = [{**c, 'how': 'brief.classify：画面要求 → domain=visual；评审/流程/记忆说法 → domain=workflow + kind；拿不准就问用户'}
                              for c in oc]
-    if s.get('loop') and not s['confirmed']:
-        rep.update(_guidance(s, rep['next']))
+    lean = (store.config().get('limits') or {}).get('lean_response') is True or os.environ.get('HEX_LEAN') == '1'
+    order = None
     if s.get('harness'):
         # a9-dev9：下一步不再是“建议”，是一张工单——只有一件事、交什么、按什么验
         preview = (s.get('generation') or {}).get('preview') and not s['confirmed']
-        rep['order'] = harness.order(s, rep['next'], preview=(e._shown_image(s) or None) if preview else None)
+        order = harness.order(s, rep['next'], preview=(e._shown_image(s) or None) if preview else None)
+    if s.get('loop') and not s['confirmed']:
+        rep.update(_guidance(s, rep['next'], lean=lean, step=(order or {}).get('step', '')))
+    if order is not None:
+        rep['order'] = order
         rep['next'] = {k: v for k, v in rep['next'].items() if k != 'say'}
     if first or not s['drafts']:
         rep['taste'] = hints
@@ -89,7 +93,7 @@ def _report(s: dict, first: bool = False) -> dict:
             rep['explore'] = exp
     if first:
         rep['rules'] = harness.CONTRACT if s.get('harness') else HOST_RULES
-    if (store.config().get('limits') or {}).get('lean_response') is True or os.environ.get('HEX_LEAN') == '1':
+    if lean:
         rep = _compact_report(rep)
     return rep
 
@@ -236,19 +240,25 @@ def _compact_report(rep: dict) -> dict:
     def _sz() -> int:
         return len(_json.dumps(rep, ensure_ascii=False))
 
+    if _sz() <= 3450:
+        return rep
     if isinstance(o, dict):
         # 阶段 1：先裁次要辅助与重复提示（不动核心 shot_recipe / remix_lock）
         for trim_key in (
             'lighting_guard', 'pose_angle_hits', 'lighting_options', 'craft_levers', 'model_tips',
             'single_axis_remix', 'failure_causes', 'lessons_note', 'keep_note', 'scoped_keep_note', 'drift_triage',
         ):
+            if trim_key not in o:
+                continue
             if _sz() <= 3450:
-                break
-            o.pop(trim_key, None)
+                return rep
+            o.pop(trim_key)
         for rep_key in ('styles_note', 'explore'):
+            if rep_key not in rep:
+                continue
             if _sz() <= 3450:
-                break
-            rep.pop(rep_key, None)
+                return rep
+            rep.pop(rep_key)
         # 阶段 2：压缩工单中的冗长样板说明
         if _sz() > 3450:
             if isinstance(o.get('how'), str) and len(o['how']) > 64:
@@ -285,21 +295,27 @@ def _compact_report(rep: dict) -> dict:
             rep['understood'] = compact_u
         if _sz() > 3450:
             for drop_k in ('how', 'prompt_order', 'typeset', 'dissect_audit', 'lessons', 'model_anti_bias'):
+                if drop_k not in o:
+                    continue
                 if _sz() <= 3450:
-                    break
-                o.pop(drop_k, None)
+                    return rep
+                o.pop(drop_k)
         if _sz() > 3450:
             for rk in ('styles', 'taste'):
+                if rk not in rep:
+                    continue
                 if _sz() <= 3450:
-                    break
-                rep.pop(rk, None)
+                    return rep
+                rep.pop(rk)
         if _sz() > 3450 and isinstance(nxt, dict) and isinstance(nxt.get('research_plan'), dict):
             rp_d = nxt['research_plan'].get('dissect')
             if isinstance(rp_d, dict):
                 for dk in ('category_playbook', 'model_anti_bias', 'anti_ai_checks', 'dissect_lens', 'local_library_hits'):
+                    if dk not in rp_d:
+                        continue
                     if _sz() <= 3450:
-                        break
-                    rp_d.pop(dk, None)
+                        return rep
+                    rp_d.pop(dk)
         # 阶段 3.5：在触碰 shot_recipe 文本前，先移除次要提示/样板
         if _sz() > 3450 and isinstance(o.get('pass_when'), list):
             o.pop('pass_when', None)
@@ -367,19 +383,20 @@ def _compact_report(rep: dict) -> dict:
     return rep
 
 
-def _guidance(s: dict, nxt: dict) -> dict:
+def _guidance(s: dict, nxt: dict, *, lean: bool = False, step: str = '') -> dict:
     """a9-dev8：在需要的那一步，把对应的经验递给宿主——用途靠什么成立、还没弄清时从哪几面去想、这个模型的提示词怎么写。"""
     e = _eng()
     a, g, do = s['aspects'], {}, nxt.get('do')
     val = lambda k: str((a.get(k) or {}).get('value', ''))
-    up = uses.profile(val('用途'), s['brief'], val('主体'), val('风格'))
+    up = None if lean else uses.profile(val('用途'), s['brief'], val('主体'), val('风格'))
     if up:
         g['use_profile'] = up
-    if do in ('understand', 'ask_range', 'ask_or_draft', 'ask_first') and not s['delegated']:
+    if not lean and do in ('understand', 'ask_range', 'ask_or_draft', 'ask_first') and not s['delegated']:
         g['need_lens'] = {'think': uses.lens(), 'how': '不是让你照着问：先自己从这几面把用户的话想一遍，能从原话推出来的就别问；'
                                                        '只把推不出来、又会改变画面的那一面问出来。出第一版之前，把你的理解写成 vision（HEX 会复述给他）。'}
     mid = val('模型') or (s.get('route') or {}).get('model') or ''
-    card = models.resolve(mid) if mid else None
+    keep_craft = not lean or step in ('draft', 'revise', 'auto_redo', 'research', 'directions_or_draft')
+    card = models.resolve(mid) if mid and keep_craft else None
     if card and do in ('draft', 'revise', 'research', 'directions_or_draft', 'ask_or_draft', 'ask_first', 'critique_research_plan', 'auto_redo'):   # dev11 N1：ask_first 接替 ask_or_draft，模型卡照给
         g['model_card'] = {'model': card['id'], 'label': card['label'], 'current': card.get('current', []),
                            'writing': card['writing'], 'craft': card.get('craft'),
@@ -388,7 +405,8 @@ def _guidance(s: dict, nxt: dict) -> dict:
     if s.get('harness') and do in ('ask_first', 'ask_range', 'ask_or_draft', 'research', 'directions_or_draft', 'draft', 'revise',
                                    'inspect', 'auto_redo', 'critique_research_plan'):
         said = e.user_words(s) + ' ' + val('主体') + ' ' + val('风格') + ' ' + str((s.get('vision') or {}).get('feeling', ''))
-        cg = craft.guide(said, mid, do, figure=craft.has_figure(said) or (s.get('vision') or {}).get('carrier') == '人物')
+        cg = craft.guide(said, mid, do, figure=craft.has_figure(said) or (s.get('vision') or {}).get('carrier') == '人物',
+                         session=s, compact=lean) if keep_craft else None
         if cg:
             g['craft'] = cg   # box-opt：感觉词 → 手法（只作建议）
         if do in ('draft', 'revise', 'auto_redo') and (gi := harness.gear_items(s)) and harness.figure(s):
@@ -636,10 +654,12 @@ def _loop_advice(s) -> dict | None:
                                   + ('选了出图途径，会自动出样图。' if (s.get('route') or {}).get('kind') not in (None, 'none') else '')}
 
 
-def _cur_status(tid) -> str:
+def _cur_status(tid, entries=None) -> str:
     """会话里记的“学到过”的条目，现在在口味库里是什么状态（例如 a3 时由选方向写入、后来已撤回）。"""
+    if not isinstance(tid, str):
+        return 'purged_or_missing'
     try:
-        e = taste.find(taste.load(), tid) if isinstance(tid, str) else None
+        e = entries.get(tid) if entries is not None else taste.find(taste.read_data(), tid)
     except taste.Corrupt:
         return 'unknown'
     return taste.effective_status(e) if e else 'purged_or_missing'
@@ -720,14 +740,19 @@ def status(sid=None) -> dict:
         raise e.Reject(['session：字符串'])
     try:
         s = e._load(sid)
-        rep = _report(s)
+        with taste.report_snapshot() as data:
+            rep = _report(s)
+        entries = {}
+        if s['learned']:
+            for entry in data['entries']:
+                entries.setdefault(entry['id'], entry)
     except store.BadState as ex:
         raise e.Reject([str(ex)])
     except taste.Corrupt as ex:
         raise e.Reject([str(ex)])
     return {'ok': True, 'session': s['id'], 'brief': s['brief'], 'turns': len(s['messages']),
             'confirmed': bool(s['confirmed']), 'drafts': len(s['drafts']), 'refs': s['refs'],
-            'learned': [{**x, 'current_status': _cur_status(x.get('id'))} for x in s['learned']],
+            'learned': [{**x, 'current_status': _cur_status(x.get('id'), entries)} for x in s['learned']],
             'pending_memory': [x['text'] for x in s['pending_learn']],
             'reclassifications': s['reclassifications'], 'pending_reclassify': [r['aspect'] for r in s['pending_reclassify']],
             'pending_forget': [x['taste'] for x in s['pending_forget']], 'selections': s['selections'],

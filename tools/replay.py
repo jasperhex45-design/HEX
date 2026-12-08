@@ -198,6 +198,19 @@ def view(out: dict) -> dict:
     return v
 
 
+def comparison_views(output: dict, recorded: dict, version: int) -> tuple[dict, dict]:
+    got, want = view(output), view(recorded)
+    # a3–a8 的旧记录没有这句只读开场提示；文案漂移和记录已有的值仍须严格比较。
+    if 3 <= version <= 8 and isinstance(want.get('next'), dict) and 'aesthetic_baseline' not in want['next']:
+        nxt = got.get('next')
+        if isinstance(nxt, dict) and nxt.get('aesthetic_baseline') == (
+            '当前先用 HEX 默认的审美机制起稿；你随时可以直接发你自己的参考图、审美库或偏好，'
+            'HEX 会在使用过程中逐步迭代成你自己的审美。'
+        ):
+            nxt.pop('aesthetic_baseline')
+    return got, want
+
+
 def run_row(row: dict) -> dict:
     argv, inp = row['argv'], row.get('input')
     if argv[0] == 'mcp':   # 经 JSON-RPC 处理层重放
@@ -235,7 +248,7 @@ def replay(paths: list[str], seed: str | None = None, version: int | None = None
         mine = [e for e in exps if rp == (ROOT / e['record']).resolve()]
         used = set()
         for i, row in enumerate(rows, 1):
-            got, want = view(run_row(row)), view(row['output'])
+            got, want = comparison_views(run_row(row), row['output'], ver)
             for n, e in enumerate(mine):
                 if e['call'] != i:
                     continue

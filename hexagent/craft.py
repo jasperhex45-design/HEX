@@ -40,6 +40,7 @@ def grammar_data() -> dict:
 @lru_cache(maxsize=1)
 def pose_angle_data() -> dict:
     """读取离线摄影词典；缺失或损坏时不影响原有手法建议。"""
+    _indexed_rows.cache_clear()
     try:
         value = json.loads(POSE_ANGLE_PATH.read_text(encoding='utf-8'))
     except (OSError, ValueError):
@@ -109,13 +110,52 @@ def _pose_search_text(text: str) -> str:
     return re.sub(r'\s+', ' ', re.sub(r'[-_–—/]+', ' ', nfkc(text or '').casefold())).strip()
 
 
-def _pose_phrase_in(phrase: str, text: str) -> bool:
-    phrase = _pose_search_text(phrase)
+def _phrase_pattern(phrase: str):
     if not phrase:
-        return False
+        return None
     if re.search(r'[\u3400-\u9fff]', phrase):
-        return phrase in text
-    return re.search(r'(?<!\w)' + re.escape(phrase) + r'(?!\w)', text) is not None
+        return re.compile(re.escape(phrase))
+    return re.compile(r'(?<!\w)' + re.escape(phrase) + r'(?!\w)')
+
+
+@lru_cache(maxsize=2048)
+def _pose_pattern(phrase: str):
+    return _phrase_pattern(_pose_search_text(phrase))
+
+
+def _pose_phrase_in(phrase: str, text: str) -> bool:
+    pattern = _pose_pattern(phrase)
+    return bool(pattern and pattern.search(text))
+
+
+@lru_cache(maxsize=1)
+def _indexed_rows() -> dict:
+    dictionary = pose_angle_data()
+    index = {}
+    for key, group, fields in (
+        ('angles', 'camera_angles', ('name_en', 'name_zh', 'prompt_terms')),
+        ('recipes', 'composition_recipes', ('slug', 'name', 'principle')),
+        ('poses', 'safe_poses', ('class_cn', 'name_cn', 'name_en')),
+    ):
+        rows = index[key] = []
+        for row in dictionary.get(group, []):
+            labels = [term for field in fields for term in
+                      (row[field] if isinstance(row[field], list) else [row[field]])]
+            searchable = _pose_search_text(' '.join(labels))
+            extra = ''
+            if key == 'angles':
+                intents = {row['category'], *_ANGLE_INTENTS.get(row['id'], ())}
+            elif key == 'recipes':
+                intents = set(_RECIPE_INTENTS.get(row['slug'], ()))
+                extra = _pose_search_text(json.dumps(row.get('setup_steps', []), ensure_ascii=False))
+            else:
+                extra = _pose_search_text(row['desc_en'])
+                pose_text = _pose_search_text(' '.join(row[k] for k in ('name_cn', 'name_en', 'desc_en')))
+                intents = {k for k in _POSE_INTENTS if any(_pose_phrase_in(c, pose_text) for c in _POSE_ANGLE_CUES[k])}
+            cue_hits = {k for k in intents if any(_pose_phrase_in(c, searchable) for c in _POSE_ANGLE_CUES.get(k, ()))}
+            matchers = tuple(pattern for label in labels if (pattern := _pose_pattern(label)))
+            rows.append((row, intents, matchers, cue_hits, searchable + ' ' + extra))
+    return index
 
 
 def lookup_pose_angles(text: str, *, category: str = '', limit_angles: int = 4,
@@ -138,55 +178,31 @@ def lookup_pose_angles(text: str, *, category: str = '', limit_angles: int = 4,
     tokens = set(re.findall(r'[a-z0-9]+|[\u3400-\u9fff]{2,}', residual))
     tokens -= {'the', 'and', 'with', 'from', 'for', 'shot', 'view', 'angle', 'camera', 'eye', 'level'}
     tokens = {t for t in tokens if len(t) >= 3 or re.search(r'[\u3400-\u9fff]', t)}
-    # 物理锚点和禁写项不参与索引，否则俯拍的“禁仰拍”会误命中仰拍需求。
-    specs = (
-        ('angles', 'camera_angles', ('name_en', 'name_zh', 'prompt_terms'), limit_angles),
-        ('recipes', 'composition_recipes', ('slug', 'name', 'principle'), limit_recipes),
-        ('poses', 'safe_poses', ('class_cn', 'name_cn', 'name_en'), limit_poses),
-    )
+    token_patterns = [_phrase_pattern(token) for token in tokens]
     dictionary = pose_angle_data()
-    for output_key, data_key, fields, limit in specs:
+    index_by_group = _indexed_rows() if dictionary else {}
+    for key, limit in (('angles', limit_angles), ('recipes', limit_recipes), ('poses', limit_poses)):
         if limit <= 0:
             continue
         scored = []
-        for index, row in enumerate(dictionary.get(data_key, [])):
-            labels = [str(term) for field in fields for term in
-                      (row.get(field, []) if isinstance(row.get(field), list) else [row.get(field, '')])]
-            if output_key == 'angles':
-                intents = {row.get('category', '')} | set(_ANGLE_INTENTS.get(row.get('id'), ()))
-                if len(direction) == 1 and intents & ({'high_angle', 'low_angle'} - direction):
-                    continue
-            elif output_key == 'recipes':
-                intents = set(_RECIPE_INTENTS.get(row.get('slug'), ()))
-                if len(direction) == 1 and intents & ({'high_angle', 'low_angle'} - direction):
-                    continue
-            else:
-                # 原目录有俯卧动作归在坐姿类；以具体动作优先，避免沿用宽泛分组误召回。
-                pose_text = _pose_search_text(str(row.get('name_cn', '')) + ' ' + str(row.get('name_en', ''))
-                                              + ' ' + str(row.get('desc_en', '')))
-                intents = {key for key in _POSE_INTENTS
-                           if any(_pose_phrase_in(cue, pose_text) for cue in _POSE_ANGLE_CUES[key])}
+        for index, (row, intents, matchers, cue_hits, searchable) in enumerate(index_by_group.get(key, ())):
+            if key != 'poses' and len(direction) == 1 and intents & ({'high_angle', 'low_angle'} - direction):
+                continue
+            if key == 'poses':
                 primary_pose = active & {'sitting', 'standing', 'kneeling', 'lying', 'squatting'}
                 if primary_pose and not primary_pose & intents:
                     continue
-                if active and not active & _POSE_INTENTS and active <= {'high_angle', 'low_angle', 'top_down', 'close_up', 'wide_angle'}:
+                if active and active <= {'high_angle', 'low_angle', 'top_down', 'close_up', 'wide_angle'}:
                     continue
-            score = 20 * len(active & intents)
-            if output_key == 'angles' and len(direction) == 1 and direction & intents:
+            score = 20 * len(active & intents) + 5 * len(active & cue_hits)
+            if key == 'angles' and len(direction) == 1 and direction & intents:
                 score += 30
-            searchable = _pose_search_text(' '.join(labels))
-            score += 5 * sum(any(_pose_phrase_in(cue, searchable)
-                                 for cue in _POSE_ANGLE_CUES[key]) for key in active & intents)
-            score += 12 * sum(_pose_phrase_in(label, query) for label in labels if label)
-            if output_key == 'recipes':
-                searchable += ' ' + _pose_search_text(json.dumps(row.get('setup_steps', []), ensure_ascii=False))
-            elif output_key == 'poses':
-                searchable += ' ' + _pose_search_text(str(row.get('desc_en', '')))
-            score += sum(_pose_phrase_in(token, searchable) for token in tokens)
+            score += 12 * sum(bool(p.search(query)) for p in matchers)
+            score += sum(bool(p.search(searchable)) for p in token_patterns)
             if score:
                 scored.append((score, index, row))
         scored.sort(key=lambda item: (-item[0], item[1]))
-        out[output_key] = [deepcopy(row) for _, _, row in scored[:limit]]
+        out[key] = [deepcopy(row) for _, _, row in scored[:limit]]
     return out
 
 
@@ -389,13 +405,20 @@ def recommend_lighting(text: str, category: str = '', limit: int = 3) -> list[di
     ]
 
 
-def guide(text: str, model_id: str = '', step: str = '', figure: bool = False) -> dict | None:
+def guide(text: str, model_id: str = '', step: str = '', figure: bool = False,
+          *, session: dict | None = None, compact: bool = False) -> dict | None:
     """给宿主的手法建议：每个感觉词的五个杠杆、这个模型的写法差别、需要时的选择题、自检项和常见坑。"""
     fs = feelings_in(text)
     pose_hits = {}
     if step in ('draft', 'revise', 'research', 'directions_or_draft', 'auto_redo'):
         pose_hits = _compact_pose_angle_hits(lookup_pose_angles(text, limit_angles=2, limit_recipes=2, limit_poses=2))
-    if not fs and not figure and not pose_hits and step not in ('inspect', 'critique_research_plan', 'research'):
+    uses_grammar = step in ('research', 'draft', 'directions_or_draft', 'inspect', 'auto_redo', '')
+    medium = 'photo'
+    if uses_grammar and (not compact or not (fs or figure or pose_hits)):
+        from . import dissect
+        context = session if session is not None else {'brief': text}
+        medium = dissect.detect_medium(context)['primary']
+    if not fs and not figure and not pose_hits and medium == 'photo' and step not in ('inspect', 'critique_research_plan', 'research'):
         return None
     d = data()
     mk = _model_key(model_id)
@@ -421,6 +444,8 @@ def guide(text: str, model_id: str = '', step: str = '', figure: bool = False) -
         lopts = recommend_lighting(text, limit=3)
         if lopts:
             out['lighting_options'] = lopts
+    if compact:
+        return out
     if mk and (d['meta'].get('model_notes') or {}).get(mk if mk != 'codex-builtin' else 'codex-builtin(gpt-image 系)'):
         out['model_notes'] = d['meta']['model_notes'][mk if mk != 'codex-builtin' else 'codex-builtin(gpt-image 系)']
     if figure:
@@ -433,11 +458,11 @@ def guide(text: str, model_id: str = '', step: str = '', figure: bool = False) -
         out['judgment_chain'] = d['judgment_chain']
     if any(it.get('mechanism') for it in items):
         out['one_mechanism'] = '这个感觉只选 1 个主导机制（见 mechanism），写清第一眼看哪（eye_anchor）、靠什么施压、哪些地方必须清楚可读；不要几种手段叠在一起。'
-    if step in ('research', 'draft', 'directions_or_draft', 'inspect', 'auto_redo', ''):
-        vg = grammar('photo')
+    if uses_grammar:
+        vg = grammar(medium)
         if vg:
             out['visual_grammar'] = vg
-        combos = recommend_skill_combos(text, medium='photo')
+        combos = recommend_skill_combos(text, medium=medium)
         if combos:
             out['recommended_skill_combos'] = combos
     return out

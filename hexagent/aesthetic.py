@@ -330,7 +330,7 @@ GATE_HOW = ('每张拼图开 votes 个互不相干的新会话，只给 prompt �
             'inspect.gate：{"拼图 id":["左","右","左"],…}。不要自己替它们判，也不要只开一个会话；票不齐就如实交已有的，HEX 记成“未验证”')
 
 
-def gate_order(s: dict) -> dict | None:
+def gate_order(s: dict, *, render: bool = True) -> dict | None:
     """出图后的关卡（dev17）：没有同题标杆 → None；拼不了图 → 未验证；否则给宿主拼好的对照图。
     dev20：HEX_GATE_VOTES=0 或 config.json limits.gate_votes=false 时跳过 3 票盲选，改走单轮对比验收。"""
     if os.environ.get('HEX_GATE_VOTES') == '0' or (store.config().get('limits') or {}).get('gate_votes') is False:
@@ -346,7 +346,18 @@ def gate_order(s: dict) -> dict | None:
         with performance.span('aesthetic.identify'):
             h = hashlib.sha256(Path(img).read_bytes()).hexdigest()
             t = hashlib.sha256(h.encode() + b''.join(Path(b).read_bytes() for b in ag)).hexdigest()   # 票绑定候选图 + 这几张标杆的内容
-        pairs = gate.prepare(img, ag, str(store.home() / 'gate' / s['id'] / t[:16]), tag=t[:6] + '-')
+        outdir = str(store.home() / 'gate' / s['id'] / t[:16])
+        tag = t[:6] + '-'
+        if render:
+            pairs = gate.prepare(img, ag, outdir, tag)
+        else:
+            from PIL import Image
+            pairs = gate.pair_plan(ag, outdir, tag)
+            # 已生成的两版拼图见证了本组内容可解码；首次直接交票仍须检查源图。
+            if not all(Path(p['image']).is_file() for p in pairs):
+                for path in (img, *ag):
+                    with Image.open(path) as source:
+                        source.load()
     except ImportError:
         return {'status': 'unverified', 'why': '没装 PIL，拼不了对照图'}
     except OSError as e:
@@ -357,7 +368,7 @@ def gate_order(s: dict) -> dict | None:
 
 def check_gate(picks, s: dict) -> tuple[list[str], dict | None]:
     """返回 (errs, 结果)。结果 status：pass / fail / unverified（缺票、拼不了图）/ none（没有同题标杆）。"""
-    o = gate_order(s)
+    o = gate_order(s, render=False)
     if o is None:
         return [], {'status': 'none'}
     if o['status'] != 'ready':

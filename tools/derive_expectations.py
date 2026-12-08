@@ -152,7 +152,7 @@ def derive(mode: str = 'a7') -> list[dict]:
         rows = [json.loads(x) for x in (ROOT / rec).read_text(encoding='utf-8').splitlines() if x.strip()]
         ver = replay.record_version(str(ROOT / rec), rows)
         for i, row in enumerate(rows, 1):
-            got, want = replay.view(replay.run_row(row)), replay.view(row['output'])
+            got, want = replay.comparison_views(replay.run_row(row), row['output'], ver)
             for e in base:
                 if (ROOT / e['record']).resolve() == (ROOT / rec).resolve() and e['call'] == i \
                         and replay._sha(want.get(e['field'])) == e['old_sha256']:

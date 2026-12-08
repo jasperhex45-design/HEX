@@ -8,6 +8,7 @@ import re
 
 from . import __version__, lessons, store, taste
 from .engine import _section
+from .text import compact
 
 
 def _read(path, shape, corrupt, fields=()):
@@ -180,6 +181,57 @@ def _memory(sessions, entries, ledger, discoveries, styles):
                 discovery_cards=len(_rows(discoveries)), styles_cards=len(_rows(styles)))
 
 
+def _candidates(sessions, entries, ledger, diagnostics):
+    active = {compact(t['text']) for t in _rows(entries)
+              if isinstance(t.get('text'), str) and taste.effective_status(t) == 'active'}
+    occurrences = defaultdict(set)
+    labels = {}
+
+    def observe(aspect, text, sid):
+        if not isinstance(aspect, str) or not isinstance(text, str):
+            return
+        key = (compact(aspect), compact(text))
+        if key[1] and key[1] not in active:
+            occurrences[key].add(sid)
+            labels.setdefault(key, (aspect.strip(), text.strip()))
+
+    for s in sessions:
+        sid = s.get('id')
+        if not isinstance(sid, str) or not sid or any(r.get('verdict') == 'fail' for r in _rows(s.get('reviews'))):
+            continue
+        for draft in _rows(s.get('drafts')):
+            for d in _rows(draft.get('decisions')):
+                if d.get('landed') is not False:
+                    observe(d.get('aspect', ''), d.get('what') or d.get('text'), sid)
+            prep = draft.get('composition_prep')
+            if isinstance(prep, dict) and prep.get('recipe_id'):
+                # 同一候选编号在不同快照中可代表不同配方，按实际机位、景别、光型聚合。
+                axes = [prep.get(k) for k in ('angle_id', 'shot_id', 'light_id')]
+                if all(isinstance(v, str) and v for v in axes):
+                    observe('配方', ' / '.join(axes), sid)
+    implicit = [dict(aspect=labels[k][0], text=labels[k][1], sessions=sorted(ids), count=len(ids))
+                for k, ids in sorted(occurrences.items(), key=lambda item: (-len(item[1]), item[0]))
+                if len(ids) >= 2]
+    promotions = [dict(id=e.get('id'), text=e.get('text', ''), n=e['n'], target_status='proven')
+                  for e in _rows(ledger.get('lessons')) if e.get('status') == 'active'
+                  and type(e.get('n')) is int and e['n'] >= 2]
+    actions = {'prompt_drop': '逐项对照决定与最终提示词中的 at 片段',
+               'model_noncompliance': '把遗漏的画面约束前置，用同一输入复核模型执行情况',
+               'retrieval_miss': '核对召回参考的画面属性与草稿描述是否一致',
+               'library_gap': '核对缺少参考依据的决定，再补全画面描述',
+               'user_preference': '核对用户原话后再改写对应提示词'}
+    guards = []
+    for model, stats in diagnostics.items():
+        causes = stats['top_causes']
+        if stats['reviews_fail_or_partial'] >= 2 and causes:
+            guards.append(dict(model=model, reviews_fail_or_partial=stats['reviews_fail_or_partial'],
+                               top_causes=causes, suggestion='；'.join(
+                                   f"{c['cause']}：{actions.get(c['cause'], '重放该问题对应的草稿并核对提示词')}"
+                                   for c in causes)))
+    return dict(implicit_taste_candidates=implicit, lesson_promotion_candidates=promotions,
+                model_guard_candidates=guards)
+
+
 def _proposals(health, hotspots, memory, corrupt):
     proposals = []
 
@@ -223,10 +275,12 @@ def analyze(*, hex_home: str = '', recent: int = 50) -> dict:
     health = _workflow(sessions)
     memory = _memory(sessions, banks['taste'].get('entries'), banks['lessons'],
                      banks['discovery'].get('cards'), banks['styles'].get('cards'))
+    diagnostics = _model_stats(sessions, banks['lessons'])
     return dict(ok=True, version=__version__, hex_home=str(root),
                 scanned=dict(sessions=len(sessions), rejected_events=events, corrupt_files=len(corrupt)),
                 workflow_health=health, rejection_hotspots=hotspots,
-                model_diagnostics=_model_stats(sessions, banks['lessons']),
+                model_diagnostics=diagnostics,
+                evolution_candidates=_candidates(sessions, banks['taste'].get('entries'), banks['lessons'], diagnostics),
                 memory_hygiene=memory, proposals=_proposals(health, hotspots, memory, [p.relative_to(root) for p in corrupt]))
 
 
@@ -255,4 +309,14 @@ def render_markdown(report: dict) -> str:
         lines.append(f"- **{p['priority']} {p['title']}**（{p['evidence']}）。{p['action']}")
     if not report['proposals']:
         lines.append('本次扫描未发现需要处理的问题。')
+    lines.extend(['', '## 进化候选（待你确认）', ''])
+    candidates = report.get('evolution_candidates', {})
+    for c in candidates.get('implicit_taste_candidates', []):
+        lines.append(f"- 口味 · {c['aspect']} · {c['text']}（{c['count']} 个会话：{'、'.join(c['sessions'])}）")
+    for c in candidates.get('lesson_promotion_candidates', []):
+        lines.append(f"- 经验 · {c['id']} · {c['text']}（{c['n']} 次，可核验转为 proven）")
+    for c in candidates.get('model_guard_candidates', []):
+        lines.append(f"- 模型 · {c['model']}（{c['reviews_fail_or_partial']} 次差评或部分通过）· {c['suggestion']}")
+    if not any(candidates.values()):
+        lines.append('本次扫描没有符合条件的候选。')
     return '\n'.join(lines)

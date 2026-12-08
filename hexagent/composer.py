@@ -1379,7 +1379,7 @@ def repeated_preference_offer(s: dict, min_sessions: int = 2) -> dict | None:
 
     existing_txt = ''
     try:
-        td = taste.load()
+        td = taste.read_data()
         existing_txt = ' '.join(
             str(e.get('text', '')) for e in (td.get('entries') or [])
             if isinstance(e, dict) and e.get('status', 'active') == 'active'

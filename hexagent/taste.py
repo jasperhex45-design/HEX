@@ -18,6 +18,8 @@ from __future__ import annotations
 import math
 import hashlib
 import re
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
 
@@ -50,6 +52,24 @@ def load() -> dict:
         if (why := _entry_problem(e)):
             raise Corrupt(f'口味库第 {i + 1} 条结构不对（{why}）。HEX 不会覆盖它；请修复或移走后重新开始')
     return data
+
+
+_report_data = ContextVar('taste_report_data', default=None)
+
+
+@contextmanager
+def report_snapshot():
+    data = load()
+    previous = _report_data.set(data)
+    try:
+        yield data
+    finally:
+        _report_data.reset(previous)
+
+
+def read_data() -> dict:
+    data = _report_data.get()
+    return data if data is not None else load()
 
 
 def _entry_problem(e) -> str | None:
@@ -258,7 +278,7 @@ def _relevance(entry: dict, text: str) -> float:
 
 def hints(text: str, limit: int = 6) -> dict:
     """给宿主的提示：本题相关的个人口味 + HEX 审美经验。只是提示，当前原话永远优先。"""
-    data, mine, craft = load(), [], []
+    data, mine, craft = read_data(), [], []
     for e in data['entries']:
         if effective_status(e) != 'active':   # 推断条目（只被“选过”）不提示
             continue
@@ -277,7 +297,7 @@ def hints(text: str, limit: int = 6) -> dict:
 
 def listing(include_retracted: bool = False) -> list[dict]:
     out = []
-    for e in load()['entries']:
+    for e in read_data()['entries']:
         if effective_status(e) not in ('active', 'inferred') and not include_retracted:
             continue
         out.append({'id': e['id'], 'kind': e['kind'], 'text': e['text'], 'tags': e.get('tags', []),

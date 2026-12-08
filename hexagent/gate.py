@@ -31,19 +31,31 @@ SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['dims', 
 
 def pair(cand: str, bench: str, out: str, rng: random.Random | None = None, cand_side: str | None = None) -> dict:
     """拼对照图：两张先过同一道"缩小+JPEG"（抹平原图清晰度和压缩史），再缩到同高，上方只标左/右，不写文件名。"""
+    side = cand_side or (rng or random.Random()).choice(SIDES)
+    paths = (cand, bench) if side == '左' else (bench, cand)
+    _compose([_normalize(path) for path in paths], out)
+    return {'path': out, 'cand_side': side, 'left': paths[0], 'right': paths[1]}
+
+
+def _normalize(path):
     import io
+    from PIL import Image
+
+    with performance.span('gate.normalize'):
+        with Image.open(path) as source:
+            im = source.convert('RGB')
+        im = im.resize((round(im.width * 720 / im.height), 720), Image.LANCZOS)
+        with io.BytesIO() as buf:
+            im.save(buf, 'JPEG', quality=80)
+            with Image.open(buf) as jpeg:
+                im = jpeg.convert('RGB')
+    with performance.span('gate.resize'):
+        return im.resize((round(im.width * H / im.height), H), Image.LANCZOS)
+
+
+def _compose(ims, out):
     from PIL import Image, ImageDraw, ImageFont
 
-    def same_history(p):
-        with performance.span('gate.normalize'):
-            im = Image.open(p).convert('RGB')
-            im = im.resize((round(im.width * 720 / im.height), 720), Image.LANCZOS)
-            b = io.BytesIO(); im.save(b, 'JPEG', quality=80)
-            return Image.open(b).convert('RGB')
-    side = cand_side or (rng or random.Random()).choice(SIDES)
-    ims = [same_history(p) for p in ((cand, bench) if side == '左' else (bench, cand))]
-    with performance.span('gate.resize'):
-        ims = [im.resize((round(im.width * H / im.height), H), Image.LANCZOS) for im in ims]
     with performance.span('gate.compose'):
         W = ims[0].width + ims[1].width + GAP * 3
         canvas = Image.new('RGB', (W, H + TOP + GAP), (128, 128, 128))
@@ -56,7 +68,6 @@ def pair(cand: str, bench: str, out: str, rng: random.Random | None = None, cand
             x += im.width + GAP
     with performance.span('gate.write'):
         canvas.save(out, 'JPEG', quality=88)
-    return {'path': out, 'cand_side': side, 'left': cand if side == '左' else bench, 'right': bench if side == '左' else cand}
 
 
 def read_pick(reply) -> dict:
@@ -78,13 +89,24 @@ def prepare(cand: str, benches: list[str], outdir: str, tag: str = '') -> list[d
     """候选对每张标杆拼两张（候选在左、在右各一张）。拼图 id 带上 tag（候选图的 sha 前缀），旧图的票交不到新图上。"""
     with performance.span('gate.prepare'):
         Path(outdir).mkdir(parents=True, exist_ok=True)
-        out = []
-        for i, b in enumerate(benches, 1):
-            for side, lr in zip(SIDES, 'LR'):
-                pid = f'{tag}b{i}{lr}'
-                pair(cand, b, str(Path(outdir) / f'{pid}.jpg'), cand_side=side)
-                out.append({'id': pid, 'bench': b, 'cand_side': side, 'image': str(Path(outdir) / f'{pid}.jpg')})
-        return out
+        pairs = pair_plan(benches, outdir, tag)
+        images = {}
+        for p in pairs:
+            paths = (cand, p['bench']) if p['cand_side'] == '左' else (p['bench'], cand)
+            for path in paths:
+                if path not in images:
+                    images[path] = _normalize(path)
+            _compose([images[path] for path in paths], p['image'])
+        return pairs
+
+
+def pair_plan(benches: list[str], outdir: str, tag: str) -> list[dict]:
+    pairs = []
+    for i, bench in enumerate(benches, 1):
+        for side, lr in zip(SIDES, 'LR'):
+            pid = f'{tag}b{i}{lr}'
+            pairs.append({'id': pid, 'bench': bench, 'cand_side': side, 'image': str(Path(outdir) / f'{pid}.jpg')})
+    return pairs
 
 
 def tally(pairs: list[dict], picks: dict) -> dict:

@@ -262,7 +262,7 @@ def _hyp_id(core: str) -> str:
 def _active_avoids() -> tuple[list[str], str | None]:
     """返回 (活跃避雷项列表, 错误信息)。taste 损坏时不静默放行，返回错误以便停止探索推荐。"""
     try:
-        entries = taste.load().get('entries') or []
+        entries = taste.read_data().get('entries') or []
     except taste.Corrupt as exc:
         return [], str(exc)
     out = []

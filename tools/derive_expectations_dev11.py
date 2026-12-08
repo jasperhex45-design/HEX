@@ -163,7 +163,7 @@ def derive() -> list[dict]:
             rows = [json.loads(x) for x in (ROOT / rec).read_text(encoding='utf-8').splitlines() if x.strip()]
             ver = replay.record_version(str(ROOT / rec), rows)
             for i, row in enumerate(rows, 1):
-                got, want = replay.view(replay.run_row(row)), replay.view(row['output'])
+                got, want = replay.comparison_views(replay.run_row(row), row['output'], ver)
                 if LATER and 'user_text' in got:   # box-opt：后来登记的展示文字变化先还原，再核对 dev11 当初登记的值
                     from derive_expectations_boxopt import unflow
                     got['user_text'] = unflow(got['user_text'])

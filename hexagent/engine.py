@@ -1207,7 +1207,7 @@ def _parse_intent(it, umsg) -> tuple[dict, list[str]]:
              '"quote":"用户这一轮原话里支持你判断的那一段（逐字）"}——reply/media/consent 至少写一个')
     if not umsg:
         return {}, ['intent：判断的是用户这一轮的话，同一个 turn 里要有 user']
-    if not isinstance(it, dict) or set(it) - {'reply', 'media', 'consent', 'quote'} or not set(it) & {'reply', 'media', 'consent'}:
+    if not isinstance(it, dict) or set(it) - {'reply', 'media', 'consent', 'quote', 'why', 'reason', 'note'} or not set(it) & {'reply', 'media', 'consent'}:
         return {}, [shape]
     if it.get('reply', phrases.INTENT_REPLY[0]) not in phrases.INTENT_REPLY or it.get('media', 'still') not in phrases.INTENT_MEDIA \
             or it.get('consent', 'yes') not in phrases.INTENT_CONSENT:

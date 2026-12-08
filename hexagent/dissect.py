@@ -13,10 +13,10 @@ import json
 import re
 from pathlib import Path
 
-from . import aesthetic, craft, models, store, visual
+from . import aesthetic, craft, library_index, models, store, visual
 from .text import compact, nfkc
 
-IMG_EXTS = ('.png', '.jpg', '.jpeg', '.webp')
+IMG_EXTS = library_index.IMG_EXTS
 DEFAULT_FILE = Path(__file__).resolve().parent / 'knowledge' / 'default_aesthetic.json'
 PLAYBOOK_FILE = Path(__file__).resolve().parent / 'knowledge' / 'playbook.json'
 _PB_CACHE: dict = {'key': None, 'data': None}
@@ -250,12 +250,17 @@ def _meta_for_image(p: Path, cache: dict) -> dict:
     return meta
 
 
-def _collect_library_files(*, library_dir: str | Path = '') -> list[Path]:
-    pack = load_aesthetic()
+def _library_roots(library_dir, pack):
     roots = [Path(library_dir) if library_dir else store.home() / 'library']
     for raw in ([] if library_dir else pack.get('library_dirs') or []):
         if isinstance(raw, str) and raw.strip():
             roots.append(Path(raw.strip()))
+    return roots
+
+
+def _collect_library_files(*, library_dir: str | Path = '', roots=None) -> list[Path]:
+    if roots is None:
+        roots = _library_roots(library_dir, load_aesthetic())
     files: list[Path] = []
     seen_paths: set[str] = set()
     for root in roots:
@@ -334,7 +339,13 @@ def scan_library(category: str = '', query: str = '', limit: int = 8, exclude: l
     seen_stems: set[tuple[str, str]] = set()
     need_match = bool(category.strip() or q_tokens)
 
-    for p in _collect_library_files(library_dir=library_dir):
+    roots = _library_roots(library_dir, pack)
+    indices = {root: library_index.load_index(root) for root in roots if (root / 'index.json').is_file()}
+    terms = [(field, value) for field, value, words in library_index.VISUAL_TERMS
+             if any(w in cleaned_q for w in words)]
+    excluded = [(field, value) for field, value, words in library_index.VISUAL_TERMS
+                if any(w in n for w in words for n in neg_tokens)]
+    for p in _collect_library_files(roots=roots):
         meta = _meta_for_image(p, meta_cache)
         if meta.get('status') == 'quarantined':
             continue
@@ -345,12 +356,31 @@ def scan_library(category: str = '', query: str = '', limit: int = 8, exclude: l
         low = nfkc(f'{p.parent.name}/{p.name} {meta_blob}').casefold()
         if any(n in low for n in neg_tokens):
             continue
+        profile = None
+        matched = set()
+        for root, index in indices.items():
+            if not p.is_relative_to(root):
+                continue
+            entry = index.get(p.relative_to(root).as_posix())
+            if entry:
+                try:
+                    st = p.stat()
+                except OSError:
+                    continue
+                if (entry.get('mtime_ns'), entry.get('size_bytes')) != (st.st_mtime_ns, st.st_size):
+                    continue
+                profile = {k: entry[k] for k in library_index.PROFILE}
+                matched = {(k, v) for k, v in terms + excluded
+                           if (v in profile[k] if k == 'color_tags' else profile[k] == v)}
+                break
+        if any(term in matched for term in excluded):
+            continue
         stem_key = (p.parent.name.casefold(), p.stem.casefold())
         if stem_key in seen_stems:
             continue
         seen_stems.add(stem_key)
 
-        score = 0
+        score = 5 * len(matched)
         if category and category.casefold() in low:
             score += 4
         score += min(6, sum(2 for k in cat_kws if k and k in low))
@@ -371,6 +401,8 @@ def scan_library(category: str = '', query: str = '', limit: int = 8, exclude: l
         except OSError:
             mtime = 0.0
         row = {'path': str(p), 'name': p.name, 'folder': p.parent.name, 'score': score}
+        if profile:
+            row['visual_profile'] = profile
         if meta:
             row['curated'] = curated
             if anchor and not suspect_origin:
@@ -391,9 +423,10 @@ def _safe_slug(text: str) -> str:
 
 
 def library_board(category: str = '', query: str = '', max_images: int = 4, force: bool = False,
-                  *, library_dir: str | Path = '') -> dict:
+                  *, library_dir: str | Path = '', hits: list[dict] | None = None, filtered: bool = False) -> dict:
     """将当前类目命中的最多 4 张参考图拼成单张 2×2 视觉锚板（HEX_HOME/library/_boards/<cat>.jpg）。"""
-    hits = scan_library(category, query, limit=max(1, min(max_images, 4)), library_dir=library_dir)
+    limit = max(1, min(max_images, 4))
+    hits = scan_library(category, query, limit=limit, library_dir=library_dir) if hits is None else hits[:limit]
     if not hits:
         return {'ok': True, 'category': category or 'all', 'board_path': None, 'count': 0, 'images': [], 'cached': False}
     if len(hits) == 1:
@@ -401,15 +434,16 @@ def library_board(category: str = '', query: str = '', max_images: int = 4, forc
     sig_parts = [category or 'all', query or '']
     for h in hits:
         hp = Path(h['path'])
-        if hp.is_file():
-            try:
-                sig_parts.append(f"{h['path']}@{hp.stat().st_mtime_ns}")
-            except OSError:
-                sig_parts.append(h['path'])
+        try:
+            sig_parts.append(f"{hp}@{hp.stat().st_mtime_ns}")
+        except OSError:
+            sig_parts.append(str(hp))
     sig = hashlib.sha1('|'.join(sig_parts).encode('utf-8')).hexdigest()
     bdir = (Path(library_dir) if library_dir else store.home() / 'library') / '_boards'
     slug = _safe_slug(category or 'all')
-    if query.strip():
+    if filtered:
+        slug = f'{slug}_{sig}'
+    elif query.strip():
         slug = f"{slug}_{hashlib.sha1(query.strip().encode('utf-8')).hexdigest()[:8]}"
     out_path = bdir / f'{slug}.jpg'
     sig_path = bdir / f'{slug}.sig'
@@ -534,7 +568,7 @@ def dissect_brief(s: dict, model_id: str = '', exclude: list[str] | None = None)
     )
     if out['local_library_hits']:
         try:
-            b = library_board(cat, max_images=4)
+            b = library_board(cat, hits=out['local_library_hits'], filtered=bool(exclude or _extract_negations(topic)[1]))
             if b.get('board_path'):
                 out['anchor_board'] = b['board_path']
         except Exception:
